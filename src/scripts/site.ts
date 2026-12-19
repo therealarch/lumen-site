@@ -149,14 +149,25 @@ if (form) {
 }
 
 
-/* Click-to-load video embeds (YouTube / Gumlet) */
-document.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>('.embed');
-  if (!b) return;
+/* Click-to-load videos (YouTube / Gumlet): players on video and blog pages, and the homepage's featured video */
+const videoFrame = (src: string, title = 'Video') => {
   const f = document.createElement('iframe');
-  f.src = b.dataset.embed!; f.title = b.dataset.title ?? 'Video'; f.allowFullscreen = true;
+  f.src = src; f.title = title; f.allowFullscreen = true;
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-  b.replaceWith(f);
+  return f;
+};
+document.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('.embed, .feature[data-play]');
+  if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return; // opening in a new tab still goes to the video's page
+  e.preventDefault();
+  const f = videoFrame(b.dataset.embed ?? b.dataset.play!, b.dataset.title);
+  if (b.dataset.play) {
+    const box = document.createElement('div');
+    box.className = 'player';
+    box.append(f);
+    b.replaceWith(box);
+  } else b.replaceWith(f);
+  f.focus();
 });
 
 /* Showreel dialog (homepage button) */
@@ -164,10 +175,7 @@ const reel = $<HTMLDialogElement>('#reel');
 if (reel) {
   const stage = $('.reel-stage', reel)!;
   $$('[data-reel]').forEach((btn) => btn.addEventListener('click', () => {
-    const f = document.createElement('iframe');
-    f.src = btn.dataset.reel!; f.title = 'Showreel'; f.allowFullscreen = true;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    stage.replaceChildren(f); reel.showModal(); document.body.style.overflow = 'hidden';
+    stage.replaceChildren(videoFrame(btn.dataset.reel!, 'Showreel')); reel.showModal(); document.body.style.overflow = 'hidden';
   }));
   const close = () => reel.close();
   $('[data-reel-close]', reel)!.addEventListener('click', close);

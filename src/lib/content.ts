@@ -1,5 +1,5 @@
 import { client, isDemo } from './sanity';
-import { parseVideo } from './video';
+import { parseVideo, withAutoplay } from './video';
 import { toLink } from './links';
 import {
   demoAbout, demoAlbums, demoBlogs, demoHomeRaw, demoServices, demoVideos, demoCategories,
@@ -93,7 +93,10 @@ export const PATHS = { video: '/videos/', album: '/photos/', blog: '/blog/' } as
 export const urlFor = (i: Item) => `${PATHS[i.type]}${i.slug}/`;
 export function toCard(i: Item): Card {
   const base = { type: i.type, id: i.id, title: i.title, href: urlFor(i), tags: i.categories.map((c) => c.title), date: i.publishedAt };
-  if (i.type === 'video') return { ...base, image: i.thumbnail, thumbUrl: i.thumbnail ? undefined : parseVideo(i.videoUrl).thumb, subtitle: i.client };
+  if (i.type === 'video') {
+    const { thumb, embedUrl } = parseVideo(i.videoUrl);
+    return { ...base, image: i.thumbnail, thumbUrl: i.thumbnail ? undefined : thumb, subtitle: i.client, playUrl: embedUrl && withAutoplay(embedUrl) };
+  }
   if (i.type === 'album') return { ...base, image: i.featuredImage };
   return { ...base, image: i.cover, excerpt: i.excerpt };
 }

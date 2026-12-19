@@ -13,10 +13,10 @@ const { sections } = Astro.props as { sections: Section[] };
     case 'featured': return s.card && (
       <section class="section wrap">
         {s.label && <p class="mut reveal" style="margin-bottom:1.25rem">{s.label}</p>}
-        <a class="feature reveal" href={s.card.href}>
+        <a class="feature reveal" href={s.card.href} data-play={s.card.playUrl} data-title={s.card.playUrl && s.card.title} aria-label={s.card.playUrl && `Play video: ${s.card.title}`}>
           {s.card.image ? <Picture photo={s.card.image} sizes="(min-width:1360px) 1280px, 92vw" width={1800} />
             : s.card.thumbUrl ? <div class="ph"><img src={s.card.thumbUrl} alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" /></div> : <div class="ph ph-empty"></div>}
-          {s.card.type === 'video' && <span class="play-badge lg" aria-hidden="true"></span>}
+          {s.card.type === 'video' && <span class="play-btn" aria-hidden="true"></span>}
           <div class="feature-body">
             {s.card.tags.length > 0 && <div class="card-tags" style="position:static">{s.card.tags.map((t) => <span class="pill">{t}</span>)}</div>}
             <h2 class="h2">{s.card.title}</h2>

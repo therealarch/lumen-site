@@ -23,6 +23,8 @@ export type Item = Video | Album | Blog;
 export interface Card {
   type: Item['type']; id: string; title: string; href: string;
   image?: Photo; thumbUrl?: string; tags: string[]; subtitle?: string; excerpt?: string; date: string;
+  /** Player address, for videos that can play in place. */
+  playUrl?: string;
 }
 
 export interface SiteSettings {
