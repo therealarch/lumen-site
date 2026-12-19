@@ -3,6 +3,7 @@ import { Card, Stack, Text, Button, Flex, Box, Heading, Spinner } from '@sanity/
 import { DownloadIcon } from '@sanity/icons';
 import { useClient } from 'sanity';
 import seed from './seed.json';
+import videos from './videos.json';
 
 const IMG = /^image@(https?:\/\/.+)$/;
 
@@ -51,6 +52,24 @@ function LoadContent() {
     }
   };
 
+  const [vState, setVState] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [vMsg, setVMsg] = useState('');
+  const addVideos = async () => {
+    setVState('running');
+    try {
+      const docs = videos as any[];
+      for (let i = 0; i < docs.length; i++) {
+        setVMsg(`Adding ${i + 1} of ${docs.length}…`);
+        await client.createOrReplace(docs[i]);
+      }
+      setVState('done');
+      setVMsg(`Added ${docs.filter((d) => d._type === 'video').length} videos. Open "Videos" in the left menu.`);
+    } catch (e: any) {
+      setVState('error');
+      setVMsg(e?.message || String(e));
+    }
+  };
+
   return (
     <Card padding={5} height="fill" overflow="auto">
       <Box style={{ maxWidth: 560, margin: '0 auto' }}>
@@ -65,6 +84,13 @@ function LoadContent() {
             {state === 'running' && <Spinner />}
           </Flex>
           {msg && <Card padding={3} radius={2} tone={state === 'error' ? 'critical' : state === 'done' ? 'positive' : 'default'}><Text size={1}>{msg}</Text></Card>}
+          <Heading as="h2" size={2}>Add your videos</Heading>
+          <Text size={2} muted>Adds your 19 YouTube and Gumlet videos (with clients and categories). Safe to click again, it never creates duplicates.</Text>
+          <Flex align="center" gap={3}>
+            <Button icon={DownloadIcon} text={vState === 'done' ? 'Added' : 'Add my videos'} tone="primary" disabled={vState === 'running' || vState === 'done'} onClick={addVideos} />
+            {vState === 'running' && <Spinner />}
+          </Flex>
+          {vMsg && <Card padding={3} radius={2} tone={vState === 'error' ? 'critical' : vState === 'done' ? 'positive' : 'default'}><Text size={1}>{vMsg}</Text></Card>}
         </Stack>
       </Box>
     </Card>
