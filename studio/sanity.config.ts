@@ -2,6 +2,7 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { HomeIcon, CogIcon, PlayIcon, ImagesIcon, DocumentTextIcon, TagIcon, UsersIcon, CaseIcon, EnvelopeIcon, DocumentsIcon } from '@sanity/icons';
 import { schemaTypes, SINGLETONS } from './schemaTypes';
+import { loadContentTool } from './tools/loadContent';
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID!;
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
@@ -34,6 +35,7 @@ export default defineConfig({
       },
     }),
   ],
+  tools: (prev) => [...prev, loadContentTool],
   schema: {
     types: schemaTypes,
     // Single-copy documents can't be created from the "New" menu.
