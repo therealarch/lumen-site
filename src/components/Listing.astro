@@ -1,0 +1,23 @@
+---
+import type { Card as CardT, CategoryRef } from '../lib/types';
+import { richHtml } from '../lib/links';
+import Card from './Card.astro';
+interface Props { heading: string; intro?: string; cards: CardT[]; cats: CategoryRef[]; slugs: string[][]; wide?: boolean; empty: string }
+const { heading, intro, cards, cats, slugs, wide = false, empty } = Astro.props;
+---
+<div class="wrap page-top">
+  <h1 class="display" set:html={richHtml(heading)} />
+  {intro && <p class="lead page-intro">{intro}</p>}
+  {cats.length > 1 && (
+    <div class="filters" data-filters role="group" aria-label="Filter by category">
+      <button class="pill" data-filter="all" aria-pressed="true">All</button>
+      {cats.map((c) => <button class="pill" data-filter={c.slug} aria-pressed="false">{c.title}</button>)}
+    </div>
+  )}
+  <p class="sr-only" aria-live="polite" data-live></p>
+  <div class:list={['grid', { wide }]} style={cats.length > 1 ? undefined : 'margin-top:2.5rem'}>
+    {cards.map((c, i) => <Card card={c} sizes="(min-width:900px) 24rem, 92vw" attrs={{ 'data-cats': slugs[i].join(' ') }} />)}
+  </div>
+  <p class="empty" data-empty hidden>Nothing in this category yet.</p>
+  {cards.length === 0 && <p class="empty">{empty}</p>}
+</div>

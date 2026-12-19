@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Player from '../../components/Player.astro';
+import Card from '../../components/Card.astro';
+import Icon from '../../components/Icon.astro';
+import { getVideos, formatDate, related, toCard, urlFor } from '../../lib/content';
+import { parseVideo } from '../../lib/video';
+import { ogUrl } from '../../lib/images';
+import { abs, breadcrumbs, snippet } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const videos = await getVideos();
+  return videos.map((v) => ({ params: { slug: v.slug }, props: { v, more: related(videos, v) } }));
+}
+const { v, more } = Astro.props;
+const info = parseVideo(v.videoUrl);
+const thumb = v.thumbnail ? ogUrl(v.thumbnail) : info.thumb;
+const paras = v.description.split(/\n+/).filter(Boolean);
+const desc = v.seo.description ?? snippet(paras[0] ?? v.title);
+const ld = [
+  breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Videos', path: '/videos/' }, { name: v.title, path: urlFor(v) }]),
+  { '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: desc, uploadDate: v.publishedAt,
+    ...(thumb ? { thumbnailUrl: [thumb.startsWith('http') ? thumb : abs(Astro.site, thumb)] } : {}),
+    ...(info.embedUrl ? { embedUrl: info.embedUrl } : {}), ...(info.kind === 'file' ? { contentUrl: info.src } : {}) },
+];
+---
+<Layout title={v.title} exactTitle={v.seo.title} description={desc} image={v.seo.image ?? v.thumbnail ?? info.thumb} noindex={v.seo.noIndex} type="video.other" published={v.publishedAt} jsonLd={ld}>
+  <article class="wrap page-top">
+    <a class="back" href="/videos/"><Icon name="arrow-left" />All videos</a>
+    <header class="post-head">
+      <h1 class="display">{v.title}</h1>
+      <div class="post-meta">
+        <time datetime={v.publishedAt}>{formatDate(v.publishedAt)}</time>
+        {v.client && <span>Client: {v.client}</span>}
+        {v.categories.map((c) => <a class="pill" href={`/videos/?category=${c.slug}`}>{c.title}</a>)}
+      </div>
+    </header>
+    <Player url={v.videoUrl} title={v.title} poster={v.thumbnail} />
+    {paras.length > 0 && <div class="prose" style="margin-top:2.5rem">{paras.map((p) => <p>{p}</p>)}</div>}
+    {more.length > 0 && (
+      <section class="more"><h2>More videos</h2><div class="grid wide">{more.map((m) => <Card card={toCard(m)} />)}</div></section>
+    )}
+  </article>
+</Layout>

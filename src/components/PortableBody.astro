@@ -1,0 +1,31 @@
+---
+import { toHTML } from '@portabletext/to-html';
+import { esc } from '../lib/links';
+import { playerHtml } from '../lib/embed';
+import { photoSrcset, photoUrl } from '../lib/images';
+import type { Photo } from '../lib/types';
+const { blocks = [] } = Astro.props as { blocks?: any[] };
+
+const html = toHTML(blocks, {
+  components: {
+    types: {
+      image: ({ value }: any) => {
+        if (!value?.ref || !value.width) return '';
+        const p: Photo = { id: value._key, alt: value.alt ?? '', width: value.width, height: value.height, lqip: value.lqip, source: value.local ? 'local' : 'sanity', ref: value.ref };
+        const srcset = photoSrcset(p);
+        return `<figure class="body-fig"><img src="${esc(photoUrl(p, 1400))}" ${srcset ? `srcset="${esc(srcset)}" sizes="(min-width:800px) 46rem, 92vw"` : ''} width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="aspect-ratio:${p.width}/${p.height}">${value.caption ? `<figcaption>${esc(value.caption)}</figcaption>` : ''}</figure>`;
+      },
+      videoEmbed: ({ value }: any) => (value?.url ? playerHtml({ url: value.url, title: value.caption || 'Video', caption: value.caption }) : ''),
+    },
+    marks: {
+      link: ({ children, value }: any) => {
+        const href = String(value?.href ?? '');
+        const ext = /^https?:/.test(href);
+        return `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${children}</a>`;
+      },
+    },
+  },
+  onMissingComponent: false,
+});
+---
+<div class="prose rich" set:html={html} />

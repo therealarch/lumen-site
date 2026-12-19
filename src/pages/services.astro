@@ -1,22 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { site } from '../data/site';
+import { getServices } from '../lib/content';
+import { richHtml } from '../lib/links';
+import { breadcrumbs } from '../lib/seo';
+const sv = await getServices();
 ---
-<Layout title="Services" description="Pre-production, production and post-production under one roof.">
+<Layout title="Services" exactTitle={sv.seo.title} description={sv.seo.description ?? sv.intro} image={sv.seo.image} noindex={sv.seo.noIndex}
+  jsonLd={[breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Services', path: '/services/' }])]}>
   <div class="wrap page-top">
-    <h1 class="display">Services</h1>
-    <p class="lead" style="margin-top:1.25rem">So, what is it you actually do? Everything between the brief and the final cut.</p>
+    <h1 class="display" set:html={richHtml(sv.heading)} />
+    {sv.intro && <p class="lead page-intro">{sv.intro}</p>}
   </div>
   <section class="wrap section" style="padding-top:4rem">
-    {site.services.map((s) => (
+    {sv.services.map((s) => (
       <div class="svc reveal">
         <h2>{s.title}</h2>
-        <div><p class="lead">{s.text}</p><div class="svc-tags">{s.tags.map((t) => <span class="pill">{t}</span>)}</div></div>
+        <div><p class="lead">{s.text}</p>{s.tags.length > 0 && <div class="svc-tags">{s.tags.map((t) => <span class="pill">{t}</span>)}</div>}</div>
       </div>
     ))}
   </section>
-  <section class="wrap cta-band" style="padding-bottom:2rem">
-    <h2 class="h2">Have a brief in mind?</h2>
-    <a class="btn solid" href="/contact/">Start a project</a>
-  </section>
+  {sv.ctaHeading && (
+    <section class="wrap cta-band" style="padding-bottom:2rem">
+      <h2 class="h2" set:html={richHtml(sv.ctaHeading)} />
+      <a class="btn solid" href="/contact/">{sv.ctaLabel ?? 'Get in touch'}</a>
+    </section>
+  )}
 </Layout>

@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Listing from '../../components/Listing.astro';
+import { getBlogs, toCard, usedCategories } from '../../lib/content';
+const blogs = await getBlogs();
+---
+<Layout title="Blog" description="Notes from the studio: planning shoots, choosing frames, and how we work.">
+  <Listing heading="Blogs" intro="Notes from the studio on planning, shooting and finishing."
+    cards={blogs.map(toCard)} cats={usedCategories(blogs)} slugs={blogs.map((b) => b.categories.map((c) => c.slug))} empty="No posts have been published yet." />
+</Layout>

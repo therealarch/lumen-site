@@ -147,3 +147,39 @@ if (form) {
     } finally { btn.disabled = false; }
   });
 }
+
+
+/* Click-to-load video embeds (YouTube / Gumlet) */
+document.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('.embed');
+  if (!b) return;
+  const f = document.createElement('iframe');
+  f.src = b.dataset.embed!; f.title = b.dataset.title ?? 'Video'; f.allowFullscreen = true;
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+  b.replaceWith(f);
+});
+
+/* Showreel dialog (homepage button) */
+const reel = $<HTMLDialogElement>('#reel');
+if (reel) {
+  const stage = $('.reel-stage', reel)!;
+  $$('[data-reel]').forEach((btn) => btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = btn.dataset.reel!; f.title = 'Showreel'; f.allowFullscreen = true;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    stage.replaceChildren(f); reel.showModal(); document.body.style.overflow = 'hidden';
+  }));
+  const close = () => reel.close();
+  $('[data-reel-close]', reel)!.addEventListener('click', close);
+  reel.addEventListener('click', (e) => { if (e.target === reel) close(); });
+  reel.addEventListener('close', () => { stage.replaceChildren(); document.body.style.overflow = ''; });
+}
+
+/* HLS (.m3u8) video: native in Safari, hls.js elsewhere (loaded only when needed) */
+$$<HTMLVideoElement>('video[data-hls]').forEach(async (v) => {
+  const src = v.getAttribute('src');
+  if (!src || v.canPlayType('application/vnd.apple.mpegurl')) return;
+  const { default: Hls } = await import('hls.js');
+  if (!Hls.isSupported()) return;
+  const hls = new Hls(); hls.loadSource(src); hls.attachMedia(v);
+});

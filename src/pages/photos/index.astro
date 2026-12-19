@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Listing from '../../components/Listing.astro';
+import { getAlbums, toCard, usedCategories } from '../../lib/content';
+const albums = await getAlbums();
+---
+<Layout title="Photos" description="Photography projects: fashion, food, hospitality and commercial campaigns.">
+  <Listing heading="Photos" intro="Stills with a point of view, from lookbooks to menus to whole resorts."
+    cards={albums.map(toCard)} cats={usedCategories(albums)} slugs={albums.map((a) => a.categories.map((c) => c.slug))} empty="No photo projects have been published yet." />
+</Layout>

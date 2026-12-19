@@ -7,8 +7,9 @@ const style = [
   photo.lqip ? `background-image:url(${photo.lqip})` : 'background:#161616',
   fit === 'natural' ? `aspect-ratio:${photo.width}/${photo.height}` : '',
 ].filter(Boolean).join(';');
+const pos = photo.focal ? `object-position:${photo.focal.x.toFixed(1)}% ${photo.focal.y.toFixed(1)}%` : undefined;
 ---
 <div class:list={['ph', cls]} style={style}>
   <img src={photoUrl(photo, width)} srcset={photoSrcset(photo)} sizes={sizes} width={photo.width} height={photo.height}
-    alt={photo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+    alt={photo.alt} style={pos} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
 </div>

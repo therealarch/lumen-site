@@ -1,92 +1,43 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Rich from '../components/Rich.astro';
 import Picture from '../components/Picture.astro';
-import PostCard from '../components/PostCard.astro';
-import Marquee from '../components/Marquee.astro';
+import Sections from '../components/Sections.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { getHome, formatDate } from '../lib/content';
-const { featured, recent, categories } = await getHome();
-const h = site.hero;
-const reel = h.reelUrl || '/work/';
-const ext = /^https?:/.test(reel);
+import { getHome } from '../lib/content';
+import { richHtml } from '../lib/links';
+import { parseVideo, withAutoplay } from '../lib/video';
+import { photoUrl } from '../lib/images';
+const home = await getHome();
+const h = home.hero;
+const bg = parseVideo(h.bgVideoUrl);
+const reel = parseVideo(h.reelUrl);
+const reelSrc = reel.embedUrl ? withAutoplay(reel.embedUrl) : undefined;
+const hasBtn = h.buttonLabel && (reelSrc || h.buttonLink);
 ---
-<Layout>
+<Layout exactTitle={home.seo.title} description={home.seo.description} image={home.seo.image ?? h.bgImage} noindex={home.seo.noIndex}>
   <section class="hero">
     <div class="hero-media">
-      {h.video
-        ? <video src={h.video} poster={h.poster} autoplay muted loop playsinline preload="metadata"></video>
-        : <img src={h.poster} width={h.posterSize.width} height={h.posterSize.height} alt="" fetchpriority="high" />}
+      {bg.src
+        ? <video src={bg.src} poster={h.bgImage ? photoUrl(h.bgImage, 1600) : undefined} autoplay muted loop playsinline preload="metadata" data-hls={bg.kind === 'hls' || /\.m3u8/i.test(bg.src) ? '' : undefined}></video>
+        : h.bgImage ? <Picture photo={h.bgImage} eager sizes="100vw" width={2400} /> : <div class="ph ph-empty"></div>}
     </div>
     <div class="wrap hero-inner">
-      <h1><Rich parts={h.headline} /></h1>
+      <h1 set:html={richHtml(h.headline)} />
       <div class="hero-aside">
-        <a class="btn" href={reel} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}><span class="dot"></span>{h.buttonLabel}</a>
-        <p>{h.text}</p>
+        {hasBtn && (reelSrc
+          ? <button class="btn" data-reel={reelSrc}><span class="dot"></span>{h.buttonLabel}</button>
+          : <a class="btn" href={h.buttonLink!.href}><span class="dot"></span>{h.buttonLabel}</a>)}
+        {h.text && <p>{h.text}</p>}
       </div>
     </div>
   </section>
 
-  {featured && (
-    <section class="section wrap">
-      <p class="mut reveal" style="margin-bottom:1.25rem">Featured</p>
-      <a class="feature reveal" href={`/work/${featured.slug}/`}>
-        {featured.featuredImage && <Picture photo={featured.featuredImage} sizes="(min-width:1360px) 1280px, 92vw" width={1800} />}
-        <div class="feature-body">
-          <div class="card-tags" style="position:static">{featured.categories.map((c) => <span class="pill">{c.title}</span>)}</div>
-          <h2 class="h2">{featured.title}</h2>
-          <p>{featured.description.split('\n')[0]}</p>
-          <span class="mut">{formatDate(featured.publishedAt)}</span>
-        </div>
-      </a>
-    </section>
-  )}
+  <Sections sections={home.sections} />
 
-  {recent.length > 0 && (
-    <section class="section" style="padding-top:0" data-carousel>
-      <div class="wrap carousel-head">
-        <h2 class="h2 reveal" style="max-width:20ch"><Rich parts={site.recent.heading} /></h2>
-        <div class="carousel-ctrl">
-          <button data-prev aria-label="Previous"><Icon name="arrow-left" /></button>
-          <button data-next aria-label="Next"><Icon name="arrow-right" /></button>
-        </div>
-      </div>
-      <div class="track" data-track>{recent.map((p) => <PostCard post={p} />)}</div>
-      <div class="wrap center" style="margin-top:2.5rem"><a class="btn" href="/work/">View all work<Icon name="arrow-right" /></a></div>
-    </section>
+  {reelSrc && (
+    <dialog class="reel" id="reel" aria-label="Showreel">
+      <button class="lb-close" data-reel-close aria-label="Close"><Icon name="close" /></button>
+      <div class="reel-stage"></div>
+    </dialog>
   )}
-
-  {categories.length > 0 && (
-    <section aria-label="Our work spans across">
-      <p class="spans-label">{site.spans.label}</p>
-      <div class="panels">
-        {categories.map((c) => (
-          <a class="panel" href={`/work/?category=${c.slug}`}>
-            {c.cover && <Picture photo={c.cover} sizes="100vw" width={1800} />}
-            <div class="reveal">
-              <h2>{c.title}</h2>
-              {c.description && <p>{c.description}</p>}
-              <span class="btn">See {c.title} work<Icon name="arrow-right" /></span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  <section class="section wrap center">
-    <h2 class="h2 reveal" style="max-width:20ch;margin-inline:auto"><Rich parts={site.intro.heading} /></h2>
-    <p class="lead reveal" style="margin:1.5rem auto 0">{site.intro.text}</p>
-    <div class="stats">
-      {site.stats.map((s, i) => (
-        <div class="reveal" style={`--d:${i * 80}ms`}>
-          <span class="stat-tag">{s.tag}</span>
-          <span class="stat-num" data-n={s.value}>{s.value}</span>
-          <span class="stat-label">{s.label}</span>
-        </div>
-      ))}
-    </div>
-  </section>
-  <Marquee />
 </Layout>

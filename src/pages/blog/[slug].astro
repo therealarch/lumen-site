@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Picture from '../../components/Picture.astro';
+import PortableBody from '../../components/PortableBody.astro';
+import Card from '../../components/Card.astro';
+import Icon from '../../components/Icon.astro';
+import { getBlogs, getSettings, formatDate, related, toCard, urlFor } from '../../lib/content';
+import { ogUrl } from '../../lib/images';
+import { abs, breadcrumbs } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const blogs = await getBlogs();
+  return blogs.map((b) => ({ params: { slug: b.slug }, props: { b, more: related(blogs, b) } }));
+}
+const { b, more } = Astro.props;
+const s = await getSettings();
+const desc = b.seo.description ?? b.excerpt;
+const ld = [
+  breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog/' }, { name: b.title, path: urlFor(b) }]),
+  { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: b.title, description: desc, datePublished: b.publishedAt,
+    dateModified: b.updatedAt ?? b.publishedAt, mainEntityOfPage: abs(Astro.site, urlFor(b)),
+    ...(b.cover ? { image: [abs(Astro.site, ogUrl(b.cover))] } : {}),
+    author: { '@type': b.author ? 'Person' : 'Organization', name: b.author ?? s.name }, publisher: { '@type': 'Organization', name: s.name } },
+];
+---
+<Layout title={b.title} exactTitle={b.seo.title} description={desc} image={b.seo.image ?? b.cover} noindex={b.seo.noIndex} type="article" published={b.publishedAt} modified={b.updatedAt} jsonLd={ld}>
+  <article class="wrap page-top">
+    <a class="back" href="/blog/"><Icon name="arrow-left" />All posts</a>
+    <header class="post-head article-head">
+      <h1 class="display" style="font-size:clamp(2.3rem,5.6vw,4.4rem)">{b.title}</h1>
+      <div class="post-meta">
+        <time datetime={b.publishedAt}>{formatDate(b.publishedAt)}</time>
+        {b.author && <span>By {b.author}</span>}
+        <span>{b.readingMinutes} min read</span>
+        {b.categories.map((c) => <a class="pill" href={`/blog/?category=${c.slug}`}>{c.title}</a>)}
+      </div>
+    </header>
+    {b.cover && <div class="article-cover"><Picture photo={b.cover} fit="natural" eager sizes="(min-width:1360px) 1280px, 92vw" width={1800} /></div>}
+    <div class="article-body"><PortableBody blocks={b.body} /></div>
+    {more.length > 0 && (
+      <section class="more"><h2>Keep reading</h2><div class="grid">{more.map((m) => <Card card={toCard(m)} />)}</div></section>
+    )}
+  </article>
+</Layout>

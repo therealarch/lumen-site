@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Listing from '../../components/Listing.astro';
+import { getVideos, toCard, usedCategories } from '../../lib/content';
+const videos = await getVideos();
+---
+<Layout title="Videos" description="Commercials, brand films and campaigns from our studio.">
+  <Listing heading="Videos" intro="Big screens, small screens, vertical, horizontal. We love a good puzzle."
+    cards={videos.map(toCard)} cats={usedCategories(videos)} slugs={videos.map((v) => v.categories.map((c) => c.slug))} wide empty="No videos have been published yet." />
+</Layout>

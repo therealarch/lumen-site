@@ -1,11 +1,15 @@
 ---
-import { site } from '../data/site';
+import type { Photo } from '../lib/types';
+import { photoUrl } from '../lib/images';
+const { items } = Astro.props as { items: { name: string; logo?: Photo }[] };
 ---
 <div class="marquees" aria-label="Clients we have worked with">
   {[false, true].map((rev) => (
     <div class:list={['mq', { rev }]} aria-hidden={rev ? 'true' : undefined}>
       {[0, 1].map(() => (
-        <div class="mq-track">{site.clients.map((c) => <span class="mq-item">{c.logo ? <img src={c.logo} alt={c.name} height="32" /> : c.name}</span>)}</div>
+        <div class="mq-track">
+          {items.map((c) => <span class="mq-item">{c.logo ? <img src={photoUrl(c.logo, 300)} alt={c.name} height="32" loading="lazy" /> : c.name}</span>)}
+        </div>
       ))}
     </div>
   ))}

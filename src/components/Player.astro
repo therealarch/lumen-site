@@ -1,0 +1,8 @@
+---
+import { playerHtml } from '../lib/embed';
+import { photoUrl } from '../lib/images';
+import type { Photo } from '../lib/types';
+interface Props { url: string; title: string; poster?: Photo; caption?: string }
+const { url, title, poster, caption } = Astro.props;
+---
+<Fragment set:html={playerHtml({ url, title, caption, posterUrl: poster ? photoUrl(poster, 1600) : undefined })} />

@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Picture from '../../components/Picture.astro';
+import Card from '../../components/Card.astro';
+import Icon from '../../components/Icon.astro';
+import { getAlbums, formatDate, related, toCard, urlFor } from '../../lib/content';
+import { photoUrl } from '../../lib/images';
+import { abs, breadcrumbs, snippet } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const albums = await getAlbums();
+  return albums.map((a) => ({ params: { slug: a.slug }, props: { a, more: related(albums, a) } }));
+}
+const { a, more } = Astro.props;
+const lead = a.featuredImage;
+const rest = a.images.filter((i) => i.id !== lead?.id);
+const paras = a.description.split(/\n+/).filter(Boolean);
+const desc = a.seo.description ?? snippet(paras[0] ?? a.title);
+const ld = [
+  breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Photos', path: '/photos/' }, { name: a.title, path: urlFor(a) }]),
+  { '@context': 'https://schema.org', '@type': 'ImageGallery', name: a.title, description: desc, datePublished: a.publishedAt,
+    image: a.images.slice(0, 10).map((i) => abs(Astro.site, photoUrl(i, 1600))) },
+];
+---
+<Layout title={a.title} exactTitle={a.seo.title} description={desc} image={a.seo.image ?? lead} noindex={a.seo.noIndex} published={a.publishedAt} jsonLd={ld}>
+  <article class="wrap page-top">
+    <a class="back" href="/photos/"><Icon name="arrow-left" />All photos</a>
+    <header class="post-head">
+      <h1 class="display">{a.title}</h1>
+      <div class="post-meta">
+        <time datetime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
+        {a.categories.map((c) => <a class="pill" href={`/photos/?category=${c.slug}`}>{c.title}</a>)}
+      </div>
+      <div class="prose">{paras.map((p) => <p>{p}</p>)}</div>
+    </header>
+    {lead && (
+      <div class="hero-shot"><button type="button" data-lb data-full={photoUrl(lead, 2000)} data-alt={lead.alt} aria-label={`Enlarge: ${lead.alt}`} style="display:block;width:100%;cursor:zoom-in">
+        <Picture photo={lead} fit="natural" eager sizes="(min-width:1360px) 1280px, 92vw" width={1800} /></button></div>
+    )}
+    {rest.length > 0 && (
+      <div class="gallery">
+        {rest.map((img) => (
+          <button type="button" data-lb data-full={photoUrl(img, 2000)} data-alt={img.alt} aria-label={`Enlarge: ${img.alt}`}>
+            <Picture photo={img} fit="natural" sizes="(min-width:900px) 46vw, 92vw" width={1200} />
+          </button>
+        ))}
+      </div>
+    )}
+    {more.length > 0 && (
+      <section class="more"><h2>More photography</h2><div class="grid">{more.map((m) => <Card card={toCard(m)} />)}</div></section>
+    )}
+  </article>
+  <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+    <div class="lb-bar"><span data-lb-count></span><button class="lb-close" data-lb-close aria-label="Close"><Icon name="close" /></button></div>
+    <button class="lb-btn lb-prev" data-lb-prev aria-label="Previous image"><Icon name="arrow-left" /></button>
+    <div class="lb-stage"><img alt="" /></div>
+    <button class="lb-btn lb-next" data-lb-next aria-label="Next image"><Icon name="arrow-right" /></button>
+  </dialog>
+</Layout>

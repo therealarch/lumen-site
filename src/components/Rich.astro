@@ -1,5 +1,0 @@
----
-// ['plain ', 'italic', ' plain'] → odd indexes render in the serif italic.
-const { parts } = Astro.props as { parts: string[] };
----
-{parts.map((p, i) => (i % 2 ? <em>{p}</em> : p))}

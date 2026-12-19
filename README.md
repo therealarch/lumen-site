@@ -1,65 +1,48 @@
-# Lumen&Co: Astro + Sanity portfolio site
+# Lumen&Co: Astro + Sanity
 
-Static Astro site, Sanity CMS for posts, hosted free on Cloudflare Pages.
+A static Astro site where **everything is edited in a Sanity dashboard**: the homepage layout, menu, videos, photo projects, blog, pages and SEO.
 
-Without any setup the site shows built-in **sample content** (`src/data/demo.ts`), so you can run it immediately:
+Without a Sanity project connected, the site shows built-in **sample content** (`src/data/demo.ts`) so you can preview it right away:
 
 ```bash
 npm install
 npm run dev        # http://localhost:4321
 ```
 
-## What the client controls (Sanity) vs. what stays in code
+## What is editable in the CMS
 
-| In the CMS | In code (`src/data/site.ts`) |
+| Area | What the client controls |
 |---|---|
-| Posts: title, description, date, many images, featured image, categories, film link | Brand, hero text, stats, client strip |
-| Categories (name, description, homepage panel image) | About, Services, Contact details, navigation |
-| **Homepage feature**: the client picks the featured post (not auto-newest) | |
+| **Homepage** | Banner headline, text, button, background image or looping video, showreel link, and an **ordered list of sections** they can add, remove and drag: featured item, row of work, full-screen panels, intro with numbers, scrolling client logos, text block, call to action |
+| **Videos** | YouTube or Gumlet link, thumbnail, client, categories, date, description, SEO |
+| **Photos** | Upload many photos, pick the featured photo, categories, date, description, SEO |
+| **Blog posts** | Rich text article with headings, lists, quotes, links, photos and YouTube/Gumlet videos, cover, author, summary, categories, SEO |
+| **Categories** | Names used for the filter buttons |
+| **Other pages** | About, Services, Contact: all text, photo, SEO |
+| **Site settings** | Business name, logo, menu items, contact details, social links, footer note, default SEO |
 
-## 1. Create the Sanity project (free plan)
+Anything the client leaves blank falls back to sensible defaults (`src/data/defaults.ts`), so the site never renders broken.
 
-1. `cd studio && npm install && npx sanity login`
-2. `npx sanity init --env --create-project "Lumen&Co" --dataset production` (or create one at sanity.io/manage). Note the **project ID**.
-3. Copy `studio/.env.example` → `studio/.env`, fill `SANITY_STUDIO_PROJECT_ID`.
-4. `npm run dev` to try the studio locally, then `npm run deploy` to host it at `https://<name>.sanity.studio`. **This is the URL the client logs in to.**
-5. In sanity.io/manage → *API → CORS origins*, add the studio and site URLs. Invite the client under *Members* (Editor role).
-6. In the studio, create the categories first, then posts, then open **Homepage feature** and choose the featured post. Click **Publish** on each.
+## SEO built in
 
-## 2. Push to GitHub
+Per-page title and description (with a Google-style length check in the CMS), social sharing image, "hide from search" switch, canonical URLs, Open Graph and Twitter cards, JSON-LD structured data (Organization, WebSite, VideoObject, BlogPosting, ImageGallery, BreadcrumbList), `/sitemap.xml`, `/robots.txt`, a blog RSS feed at `/blog/rss.xml`, descriptive image alt text fields, and responsive images served as AVIF/WebP.
 
-```bash
-git remote add origin git@github.com:<you>/lumen-site.git
-git push -u origin main
-```
+## Video links
 
-## 3. Deploy on Cloudflare Pages
+Paste any of these into a video field:
+- YouTube: `youtube.com/watch?v=…`, `youtu.be/…`, Shorts, Live. Shown with a fast click-to-play poster.
+- Gumlet: `play.gumlet.io/embed/…` or a `…/main.m3u8` link. Upload a thumbnail for these.
+- A direct `.mp4` or `.m3u8` file.
 
-Workers & Pages → Create → Pages → Connect to Git → choose the repo.
+## Setup
 
-- Framework preset: **Astro**; build command `npm run build`; output `dist`; Node 22 (`.node-version` is included)
-- Environment variables (Production *and* Preview):
-  - `SANITY_PROJECT_ID`: from step 1
-  - `SANITY_DATASET`: `production`
-  - `PUBLIC_SITE_URL`: your final domain, e.g. `https://www.lumenandco.com`
-  - `PUBLIC_WEB3FORMS_KEY`: optional; free key from web3forms.com so the contact form emails the studio
-  - `SANITY_READ_TOKEN`: only if you make the dataset private
+1. **Sanity project:** create one at sanity.io/manage and note the project ID.
+2. **Studio:** in `studio/`, create `.env` with `SANITY_STUDIO_PROJECT_ID=<id>` and `SANITY_STUDIO_DATASET=production`. Then `npm install && npm run dev` (http://localhost:3333). Publish it with `npm run deploy`. In sanity.io/manage → API → CORS origins add `http://localhost:3333` (allow credentials) and the studio URL.
+3. **Site:** set these environment variables on your host (Vercel / Cloudflare Pages):
+   - `SANITY_PROJECT_ID`: the project ID
+   - `SANITY_DATASET`: `production`
+   - `PUBLIC_SITE_URL`: the live domain, e.g. `https://www.example.com`
+   - `PUBLIC_WEB3FORMS_KEY`: optional, a free key from web3forms.com so the contact form sends email
+4. **Auto-update:** the site is static, so it rebuilds when content changes. Create a deploy hook on the host (Vercel: Settings → Git → Deploy Hooks), then in sanity.io/manage → API → Webhooks add it with trigger *Create, Update, Delete*, dataset `production`, drafts **off**.
 
-## 4. Auto-publish when the client edits
-
-The site is static, so it rebuilds after content changes:
-
-1. Cloudflare Pages → Settings → Builds → **Deploy hooks** → create one, copy the URL.
-2. sanity.io/manage → API → **Webhooks** → Create: URL = the deploy hook, Trigger on *Create, Update, Delete*, Dataset `production`, HTTP method `POST`, **Drafts: off**.
-
-Edits go live about a minute after the client clicks Publish.
-
-## 5. Custom domain
-
-Pages project → Custom domains → Set up a domain. Then set `PUBLIC_SITE_URL` to it and redeploy.
-
-## Replacing placeholders
-
-- Hero: put `showreel.mp4` in `public/media/` and set `hero.video` in `src/data/site.ts` (plus `reelUrl` for the button).
-- Client logos: add SVGs to `public/clients/`, then add `logo: '/clients/name.svg'` to each client.
-- Delete `public/placeholder/` and `src/data/demo.ts` once real content is in Sanity.
+See `CLIENT-GUIDE.md` for the editor's instructions.

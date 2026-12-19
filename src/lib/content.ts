@@ -1,65 +1,235 @@
 import { client, isDemo } from './sanity';
-import { demoCategories, demoFeaturedId, demoPosts } from '../data/demo';
-import type { Category, HomeContent, Photo, Post } from './types';
+import { parseVideo } from './video';
+import { toLink } from './links';
+import {
+  demoAbout, demoAlbums, demoBlogs, demoHomeRaw, demoServices, demoVideos, demoCategories,
+} from '../data/demo';
+import { DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_HERO, DEFAULT_SERVICES, DEFAULT_SETTINGS } from '../data/defaults';
+import type {
+  AboutPage, Album, Blog, Card, Category, CategoryRef, ContactPage, HomePage, Item, Photo, Section,
+  Seo, ServicesPage, SiteSettings, Video,
+} from './types';
 
-const IMAGE = `{ _key, alt, isFeatured, "ref": asset._ref,
-  "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip }`;
+/* ── GROQ ─────────────────────────────────────────────── */
+// Projection applied to any image field. Hotspot is returned as fx/fy (0-1).
+const IMG = `{ _key, alt, caption, isFeatured, "ref": asset._ref,
+  "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height,
+  "lqip": asset->metadata.lqip, "fx": hotspot.x, "fy": hotspot.y }`;
+const SEO = `seo{ title, description, noIndex, "image": image${IMG} }`;
+const CATS = `"categories": categories[]->{ title, "slug": slug.current }`;
+const LIVE = `defined(slug.current) && defined(publishedAt) && publishedAt <= now()`;
+const LINK = `{ label, target, customUrl }`;
 
-const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt) && publishedAt <= now()]
-  | order(publishedAt desc) { _id, title, "slug": slug.current, description, publishedAt, videoUrl,
-    "categories": categories[]->{ title, "slug": slug.current },
-    "images": images[defined(asset)]${IMAGE} }`;
+export const VIDEOS_QUERY = `*[_type == "video" && ${LIVE}] | order(publishedAt desc) {
+  _id, title, "slug": slug.current, description, client, publishedAt, videoUrl,
+  "thumbnail": thumbnail${IMG}, ${CATS}, ${SEO} }`;
 
-const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(order asc, title asc) {
-  title, "slug": slug.current, description, showOnHome,
-  "cover": cover{ "alt": coalesce(alt, ^.title), "ref": asset._ref,
-    "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }`;
+export const ALBUMS_QUERY = `*[_type == "photoAlbum" && ${LIVE}] | order(publishedAt desc) {
+  _id, title, "slug": slug.current, description, publishedAt,
+  "images": images[defined(asset)]${IMG}, ${CATS}, ${SEO} }`;
 
-const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{ "featuredPostId": featuredPost._ref }`;
+export const BLOGS_QUERY = `*[_type == "blog" && ${LIVE}] | order(publishedAt desc) {
+  _id, title, "slug": slug.current, excerpt, author, publishedAt, "updatedAt": _updatedAt,
+  "cover": cover${IMG}, ${CATS}, ${SEO},
+  "body": body[]{ ..., _type == "image" => { ..., "ref": asset._ref,
+    "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } } }`;
 
-type RawImage = { _key?: string; alt?: string; isFeatured?: boolean; ref?: string; width?: number; height?: number; lqip?: string };
+export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(order asc, title asc) {
+  title, "slug": slug.current, description, "cover": cover${IMG} }`;
 
-function toPhoto(raw: RawImage | null | undefined, fallbackAlt: string): Photo | undefined {
+export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
+  brand, siteName, descriptor, description, footerNote, projectTypes,
+  "logo": logo${IMG}, "defaultSeoImage": defaultSeoImage${IMG},
+  nav[]${LINK}, contact{ address, email, phone, hours }, socials[]{ label, url } }`;
+
+export const HOME_QUERY = `*[_id == "homePage"][0]{
+  ${SEO},
+  hero{ headline, text, buttonLabel, reelUrl, bgType, "bgImage": bgImage${IMG}, bgVideoUrl, buttonLink${LINK} },
+  sections[]{ _key, _type, label, heading, text, source, count, layout,
+    "ref": item._ref, "refs": items[]._ref, button${LINK},
+    "panels": panels[]{ title, description, "image": image${IMG}, button${LINK} },
+    "stats": stats[]{ tag, value, label },
+    "logos": logos[]{ name, "logo": logo${IMG} } } }`;
+
+export const ABOUT_QUERY = `*[_id == "aboutPage"][0]{ heading, intro, body, "image": image${IMG}, values[]{ title, text }, ${SEO} }`;
+export const SERVICES_QUERY = `*[_id == "servicesPage"][0]{ heading, intro, services[]{ title, text, tags }, ctaHeading, ctaLabel, ${SEO} }`;
+export const CONTACT_QUERY = `*[_id == "contactPage"][0]{ heading, intro, ${SEO} }`;
+
+/* ── Normalisers ──────────────────────────────────────── */
+export function toPhoto(raw: any, fallbackAlt = ''): Photo | undefined {
   if (!raw?.ref || !raw.width || !raw.height) return undefined;
-  return { id: raw._key ?? raw.ref, alt: raw.alt || fallbackAlt, width: raw.width, height: raw.height,
-    lqip: raw.lqip, source: 'sanity', ref: raw.ref, isFeatured: !!raw.isFeatured };
+  return {
+    id: raw._key ?? raw.ref, alt: raw.alt || fallbackAlt, width: raw.width, height: raw.height, lqip: raw.lqip,
+    source: raw.local ? 'local' : 'sanity', ref: raw.ref, isFeatured: !!raw.isFeatured, caption: raw.caption || undefined,
+    focal: raw.fx != null && raw.fy != null ? { x: raw.fx * 100, y: raw.fy * 100 } : undefined,
+  };
+}
+const toSeo = (raw: any, alt = ''): Seo => ({
+  title: raw?.title || undefined, description: raw?.description || undefined,
+  image: toPhoto(raw?.image, alt), noIndex: !!raw?.noIndex,
+});
+const toPhotos = (raw: any[] | null | undefined, alt: string) => (raw ?? []).map((i) => toPhoto(i, alt)).filter((i): i is Photo => !!i);
+const plain = (blocks: any[] = []) => blocks.filter((b) => b._type === 'block').map((b) => (b.children ?? []).map((c: any) => c.text).join('')).join(' ');
+const minutes = (blocks: any[]) => Math.max(1, Math.round(plain(blocks).split(/\s+/).filter(Boolean).length / 200));
+
+const toVideo = (r: any): Video => ({
+  type: 'video', id: r._id, title: r.title, slug: r.slug, description: r.description ?? '', client: r.client || undefined,
+  publishedAt: r.publishedAt, videoUrl: r.videoUrl ?? '', thumbnail: toPhoto(r.thumbnail, r.title),
+  categories: r.categories ?? [], seo: toSeo(r.seo, r.title),
+});
+const toAlbum = (r: any): Album => {
+  const images = toPhotos(r.images, r.title);
+  return { type: 'album', id: r._id, title: r.title, slug: r.slug, description: r.description ?? '', publishedAt: r.publishedAt,
+    images, featuredImage: images.find((i) => i.isFeatured) ?? images[0], categories: r.categories ?? [], seo: toSeo(r.seo, r.title) };
+};
+const toBlog = (r: any): Blog => ({
+  type: 'blog', id: r._id, title: r.title, slug: r.slug, excerpt: r.excerpt ?? '', author: r.author || undefined,
+  publishedAt: r.publishedAt, updatedAt: r.updatedAt, cover: toPhoto(r.cover, r.title), body: r.body ?? [],
+  readingMinutes: minutes(r.body ?? []), categories: r.categories ?? [], seo: toSeo(r.seo, r.title),
+});
+
+/* ── Cards ────────────────────────────────────────────── */
+export const PATHS = { video: '/videos/', album: '/photos/', blog: '/blog/' } as const;
+export const urlFor = (i: Item) => `${PATHS[i.type]}${i.slug}/`;
+export function toCard(i: Item): Card {
+  const base = { type: i.type, id: i.id, title: i.title, href: urlFor(i), tags: i.categories.map((c) => c.title), date: i.publishedAt };
+  if (i.type === 'video') return { ...base, image: i.thumbnail, thumbUrl: i.thumbnail ? undefined : parseVideo(i.videoUrl).thumb, subtitle: i.client };
+  if (i.type === 'album') return { ...base, image: i.featuredImage };
+  return { ...base, image: i.cover, excerpt: i.excerpt };
 }
 
-function toPost(r: any): Post {
-  const images = ((r.images ?? []) as RawImage[]).map((i) => toPhoto(i, r.title)).filter((i): i is Photo => !!i);
-  return { id: r._id, title: r.title, slug: r.slug, description: r.description ?? '', publishedAt: r.publishedAt,
-    categories: r.categories ?? [], images, featuredImage: images.find((i) => i.isFeatured) ?? images[0], videoUrl: r.videoUrl || undefined };
+/* ── Fetching (memoised: one request per type per build) ── */
+const memo = <T>(fn: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ??= fn()); };
+const fetchQ = <T = any>(q: string) => client!.fetch<T>(q);
+
+export const getVideos = memo<Video[]>(async () => (isDemo ? demoVideos : (await fetchQ<any[]>(VIDEOS_QUERY)).map(toVideo)));
+export const getAlbums = memo<Album[]>(async () => (isDemo ? demoAlbums : (await fetchQ<any[]>(ALBUMS_QUERY)).map(toAlbum)));
+export const getBlogs = memo<Blog[]>(async () => (isDemo ? demoBlogs : (await fetchQ<any[]>(BLOGS_QUERY)).map(toBlog)));
+export const getCategories = memo<Category[]>(async () => isDemo ? demoCategories
+  : (await fetchQ<any[]>(CATEGORIES_QUERY)).map((r) => ({ title: r.title, slug: r.slug, description: r.description || undefined, cover: toPhoto(r.cover, r.title) })));
+
+/** Categories that actually contain items of a type (drives each page's filter bar). */
+export function usedCategories(items: Item[]): CategoryRef[] {
+  const seen = new Map<string, CategoryRef>();
+  items.forEach((i) => i.categories.forEach((c) => seen.has(c.slug) || seen.set(c.slug, c)));
+  return [...seen.values()].sort((a, b) => a.title.localeCompare(b.title));
+}
+export function related<T extends Item>(all: T[], current: T, n = 3): T[] {
+  const slugs = new Set(current.categories.map((c) => c.slug));
+  const others = all.filter((i) => i.id !== current.id);
+  return [...others.filter((i) => i.categories.some((c) => slugs.has(c.slug))), ...others].filter((v, i, a) => a.indexOf(v) === i).slice(0, n);
 }
 
-// Memoised: one fetch per build.
-let postsP: Promise<Post[]> | undefined;
-let catsP: Promise<Category[]> | undefined;
-let featP: Promise<string | undefined> | undefined;
+/* ── Settings & pages ─────────────────────────────────── */
+export const getSettings = memo<SiteSettings>(async () => {
+  if (isDemo) return DEFAULT_SETTINGS;
+  const r = await fetchQ<any>(SETTINGS_QUERY);
+  if (!r) return DEFAULT_SETTINGS;
+  const nav = (r.nav ?? []).map(toLink).filter(Boolean) as SiteSettings['nav'];
+  return {
+    brand: r.brand || DEFAULT_SETTINGS.brand, name: r.siteName || DEFAULT_SETTINGS.name,
+    descriptor: r.descriptor ?? DEFAULT_SETTINGS.descriptor, description: r.description || DEFAULT_SETTINGS.description,
+    logo: toPhoto(r.logo, r.siteName), defaultSeoImage: toPhoto(r.defaultSeoImage, r.siteName),
+    nav: nav.length ? nav : DEFAULT_SETTINGS.nav,
+    contact: {
+      address: (r.contact?.address ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean).length
+        ? r.contact.address.split('\n').map((s: string) => s.trim()).filter(Boolean) : DEFAULT_SETTINGS.contact.address,
+      email: r.contact?.email || DEFAULT_SETTINGS.contact.email, phone: r.contact?.phone || DEFAULT_SETTINGS.contact.phone,
+      hours: r.contact?.hours ?? DEFAULT_SETTINGS.contact.hours,
+    },
+    socials: (r.socials ?? []).filter((s: any) => s?.url), footerNote: r.footerNote || undefined,
+    projectTypes: r.projectTypes?.length ? r.projectTypes : DEFAULT_SETTINGS.projectTypes,
+  };
+});
 
-export const getPosts = () => (postsP ??= isDemo ? Promise.resolve(demoPosts) : client!.fetch(POSTS_QUERY).then((rows: any[]) => rows.map(toPost)));
+export const getAbout = memo<AboutPage>(async () => {
+  if (isDemo) return demoAbout;
+  const r = await fetchQ<any>(ABOUT_QUERY);
+  if (!r) return DEFAULT_ABOUT;
+  return { heading: r.heading || DEFAULT_ABOUT.heading, intro: r.intro || undefined, body: r.body ?? [], image: toPhoto(r.image, r.heading),
+    values: (r.values ?? []).filter((v: any) => v?.title), seo: toSeo(r.seo) };
+});
+export const getServices = memo<ServicesPage>(async () => {
+  if (isDemo) return demoServices;
+  const r = await fetchQ<any>(SERVICES_QUERY);
+  if (!r) return DEFAULT_SERVICES;
+  return { heading: r.heading || 'Services', intro: r.intro || undefined,
+    services: (r.services ?? []).filter((s: any) => s?.title).map((s: any) => ({ title: s.title, text: s.text ?? '', tags: s.tags ?? [] })),
+    ctaHeading: r.ctaHeading || undefined, ctaLabel: r.ctaLabel || undefined, seo: toSeo(r.seo) };
+});
+export const getContact = memo<ContactPage>(async () => {
+  if (isDemo) return DEFAULT_CONTACT;
+  const r = await fetchQ<any>(CONTACT_QUERY);
+  return r ? { heading: r.heading || DEFAULT_CONTACT.heading, intro: r.intro ?? DEFAULT_CONTACT.intro, seo: toSeo(r.seo) } : DEFAULT_CONTACT;
+});
 
-export const getCategories = () => (catsP ??= isDemo ? Promise.resolve(demoCategories)
-  : client!.fetch(CATEGORIES_QUERY).then((rows: any[]) => rows.map((r): Category => ({
-      title: r.title, slug: r.slug, description: r.description ?? undefined, showOnHome: r.showOnHome !== false, cover: toPhoto(r.cover, r.title) }))));
+/* ── Homepage builder ─────────────────────────────────── */
+const LIVE_DEFAULT_SECTIONS = [
+  { _key: 'd1', _type: 'carouselBlock', heading: 'Recent *work*.', source: 'videos', count: 6, layout: 'carousel', button: { label: 'View all videos', target: 'videos' } },
+  { _key: 'd2', _type: 'carouselBlock', heading: 'Latest *photography*.', source: 'albums', count: 6, layout: 'carousel', button: { label: 'View all photos', target: 'photos' } },
+];
 
-const getFeaturedId = () => (featP ??= isDemo ? Promise.resolve(demoFeaturedId)
-  : client!.fetch(SETTINGS_QUERY).then((r: any) => r?.featuredPostId ?? undefined));
+export const getHome = memo<HomePage>(async () => {
+  const raw: any = isDemo ? demoHomeRaw : await fetchQ<any>(HOME_QUERY);
+  const [videos, albums, blogs] = await Promise.all([getVideos(), getAlbums(), getBlogs()]);
+  const all: Item[] = [...videos, ...albums, ...blogs];
+  const byId = new Map(all.map((i) => [i.id, i]));
+  const latest = (src: string, n: number): Item[] => (src === 'videos' ? videos : src === 'albums' ? albums : src === 'blogs' ? blogs : []).slice(0, n);
 
-export async function getPost(slug: string) { return (await getPosts()).find((p) => p.slug === slug); }
-
-export async function getHome(): Promise<HomeContent> {
-  const [posts, categories, featuredId] = await Promise.all([getPosts(), getCategories(), getFeaturedId()]);
-  // The client's explicit pick wins; newest post is only a safety net when nothing is chosen.
-  const featured = posts.find((p) => p.id === featuredId) ?? posts[0];
-  return { featured, recent: posts.slice(0, 8), categories: categories.filter((c) => c.showOnHome) };
-}
-
-/** Categories that actually contain posts (archive filter). */
-export async function getUsedCategories(): Promise<Category[]> {
-  const [posts, cats] = await Promise.all([getPosts(), getCategories()]);
-  const used = new Set(posts.flatMap((p) => p.categories.map((c) => c.slug)));
-  return cats.filter((c) => used.has(c.slug));
-}
+  const sections: Section[] = [];
+  for (const s of (raw?.sections ?? (raw ? [] : LIVE_DEFAULT_SECTIONS)) as any[]) {
+    const key = s._key;
+    switch (s._type) {
+      case 'featuredBlock': {
+        const item = byId.get(s.ref);
+        if (item) sections.push({ kind: 'featured', key, label: s.label || undefined, card: toCard(item) });
+        break;
+      }
+      case 'carouselBlock': {
+        const items = s.source === 'manual' || !s.source ? ((s.refs ?? []) as string[]).map((id) => byId.get(id)).filter(Boolean) as Item[] : latest(s.source, s.count ?? 6);
+        if (items.length) sections.push({ kind: 'carousel', key, heading: s.heading || undefined, layout: s.layout === 'grid' ? 'grid' : 'carousel', cards: items.map(toCard), button: toLink(s.button) });
+        break;
+      }
+      case 'panelsBlock': {
+        const panels = (s.panels ?? []).filter((p: any) => p?.title).map((p: any) => ({
+          title: p.title, description: p.description || undefined, image: toPhoto(p.image, p.title), button: toLink(p.button) }));
+        if (panels.length) sections.push({ kind: 'panels', key, label: s.label || undefined, panels });
+        break;
+      }
+      case 'introBlock':
+        sections.push({ kind: 'intro', key, heading: s.heading || undefined, text: s.text || undefined,
+          stats: (s.stats ?? []).filter((x: any) => x?.value).map((x: any) => ({ tag: x.tag || undefined, value: x.value, label: x.label ?? '' })) });
+        break;
+      case 'logosBlock': {
+        const items = (s.logos ?? []).filter((l: any) => l?.name || l?.logo).map((l: any) => ({ name: l.name ?? '', logo: toPhoto(l.logo, l.name) }));
+        if (items.length) sections.push({ kind: 'logos', key, items });
+        break;
+      }
+      case 'textBlock':
+        sections.push({ kind: 'text', key, heading: s.heading || undefined, text: s.text || undefined, button: toLink(s.button) });
+        break;
+      case 'ctaBlock':
+        if (s.heading) sections.push({ kind: 'cta', key, heading: s.heading, button: toLink(s.button) });
+        break;
+    }
+  }
+  const h = raw?.hero ?? {};
+  return {
+    seo: toSeo(raw?.seo),
+    hero: {
+      headline: h.headline || DEFAULT_HERO.headline, text: h.text ?? DEFAULT_HERO.text, buttonLabel: h.buttonLabel ?? DEFAULT_HERO.buttonLabel,
+      reelUrl: h.reelUrl || undefined, buttonLink: toLink(h.buttonLink),
+      bgImage: h.bgType === 'video' ? toPhoto(h.bgImage) : toPhoto(h.bgImage, ''), bgVideoUrl: h.bgType === 'video' ? h.bgVideoUrl || undefined : undefined,
+    },
+    sections,
+  };
+});
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+/** Everything that should appear in the sitemap. */
+export async function getIndexable() {
+  const [v, a, b] = await Promise.all([getVideos(), getAlbums(), getBlogs()]);
+  return ([...v, ...a, ...b] as Item[]).filter((i) => !i.seo.noIndex);
+}

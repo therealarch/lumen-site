@@ -1,0 +1,98 @@
+---
+import type { Section } from '../lib/types';
+import { richHtml } from '../lib/links';
+import Card from './Card.astro';
+import Picture from './Picture.astro';
+import Marquee from './Marquee.astro';
+import Icon from './Icon.astro';
+import { formatDate } from '../lib/content';
+const { sections } = Astro.props as { sections: Section[] };
+---
+{sections.map((s) => {
+  switch (s.kind) {
+    case 'featured': return s.card && (
+      <section class="section wrap">
+        {s.label && <p class="mut reveal" style="margin-bottom:1.25rem">{s.label}</p>}
+        <a class="feature reveal" href={s.card.href}>
+          {s.card.image ? <Picture photo={s.card.image} sizes="(min-width:1360px) 1280px, 92vw" width={1800} />
+            : s.card.thumbUrl ? <div class="ph"><img src={s.card.thumbUrl} alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" /></div> : <div class="ph ph-empty"></div>}
+          {s.card.type === 'video' && <span class="play-badge lg" aria-hidden="true"></span>}
+          <div class="feature-body">
+            {s.card.tags.length > 0 && <div class="card-tags" style="position:static">{s.card.tags.map((t) => <span class="pill">{t}</span>)}</div>}
+            <h2 class="h2">{s.card.title}</h2>
+            {s.card.excerpt && <p>{s.card.excerpt}</p>}
+            <span class="mut">{formatDate(s.card.date)}</span>
+          </div>
+        </a>
+      </section>
+    );
+    case 'carousel': return (
+      <section class="section" style="padding-top:0" data-carousel={s.layout === 'carousel' ? '' : undefined}>
+        <div class="wrap carousel-head">
+          {s.heading && <h2 class="h2 reveal" style="max-width:20ch" set:html={richHtml(s.heading)} />}
+          {s.layout === 'carousel' && (
+            <div class="carousel-ctrl">
+              <button data-prev aria-label="Previous"><Icon name="arrow-left" /></button>
+              <button data-next aria-label="Next"><Icon name="arrow-right" /></button>
+            </div>
+          )}
+        </div>
+        {s.layout === 'carousel'
+          ? <div class="track" data-track>{s.cards.map((c) => <Card card={c} />)}</div>
+          : <div class="wrap"><div class="grid">{s.cards.map((c) => <Card card={c} sizes="(min-width:900px) 24rem, 92vw" />)}</div></div>}
+        {s.button && <div class="wrap center" style="margin-top:2.5rem"><a class="btn" href={s.button.href} target={s.button.external ? '_blank' : undefined}>{s.button.label ?? 'View all'}<Icon name="arrow-right" /></a></div>}
+      </section>
+    );
+    case 'panels': return (
+      <section aria-label={s.label ?? 'Our work'}>
+        {s.label && <p class="spans-label">{s.label}</p>}
+        <div class="panels">
+          {s.panels.map((p) => {
+            const Tag = p.button ? 'a' : 'div';
+            return (
+              <Tag class="panel" href={p.button?.href}>
+                {p.image ? <Picture photo={p.image} sizes="100vw" width={1800} /> : <div class="ph ph-empty"></div>}
+                <div class="reveal">
+                  <h2>{p.title}</h2>
+                  {p.description && <p>{p.description}</p>}
+                  {p.button && <span class="btn">{p.button.label ?? 'See more'}<Icon name="arrow-right" /></span>}
+                </div>
+              </Tag>
+            );
+          })}
+        </div>
+      </section>
+    );
+    case 'intro': return (
+      <section class="section wrap center">
+        {s.heading && <h2 class="h2 reveal" style="max-width:20ch;margin-inline:auto" set:html={richHtml(s.heading)} />}
+        {s.text && <p class="lead reveal" style="margin:1.5rem auto 0">{s.text}</p>}
+        {s.stats.length > 0 && (
+          <div class="stats">
+            {s.stats.map((x, i) => (
+              <div class="reveal" style={`--d:${i * 80}ms`}>
+                {x.tag && <span class="stat-tag">{x.tag}</span>}
+                <span class="stat-num" data-n={x.value}>{x.value}</span>
+                <span class="stat-label">{x.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+    case 'logos': return <Marquee items={s.items} />;
+    case 'text': return (
+      <section class="section wrap center">
+        {s.heading && <h2 class="h2 reveal" style="max-width:22ch;margin-inline:auto" set:html={richHtml(s.heading)} />}
+        {s.text && <p class="lead reveal" style="margin:1.5rem auto 0;white-space:pre-line">{s.text}</p>}
+        {s.button && <p style="margin-top:2rem"><a class="btn" href={s.button.href}>{s.button.label ?? 'Learn more'}<Icon name="arrow-right" /></a></p>}
+      </section>
+    );
+    case 'cta': return (
+      <section class="section wrap cta-band">
+        <h2 class="h2 reveal" set:html={richHtml(s.heading)} />
+        {s.button && <a class="btn solid" href={s.button.href}>{s.button.label ?? 'Get in touch'}</a>}
+      </section>
+    );
+  }
+})}

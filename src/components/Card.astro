@@ -1,0 +1,20 @@
+---
+import type { Card } from '../lib/types';
+import Picture from './Picture.astro';
+interface Props { card: Card; sizes?: string; attrs?: Record<string, string | undefined> }
+const { card, sizes = '(min-width: 900px) 24rem, 80vw', attrs = {} } = Astro.props;
+---
+<a class:list={['card', `card-${card.type}`]} href={card.href} {...attrs}>
+  {card.image
+    ? <Picture photo={card.image} sizes={sizes} width={900} />
+    : card.thumbUrl
+      ? <div class="ph"><img src={card.thumbUrl} alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" /></div>
+      : <div class="ph ph-empty"></div>}
+  {card.type === 'video' && <span class="play-badge" aria-hidden="true"></span>}
+  {card.tags.length > 0 && <div class="card-tags">{card.tags.slice(0, 2).map((t) => <span class="pill">{t}</span>)}</div>}
+  <div class="card-body">
+    <h3 class="card-title">{card.title}</h3>
+    {card.subtitle && <p class="card-meta">{card.subtitle}</p>}
+    {card.type === 'blog' && card.excerpt && <p class="card-meta clamp">{card.excerpt}</p>}
+  </div>
+</a>

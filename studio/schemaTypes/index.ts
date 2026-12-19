@@ -1,4 +1,8 @@
-import { post } from './post';
-import { category } from './category';
-import { siteSettings } from './siteSettings';
-export const schemaTypes = [post, category, siteSettings];
+import { seo } from './objects/seo';
+import { link } from './objects/link';
+import { homeBlocks } from './blocks/homeBlocks';
+import { video, photoAlbum, blog, category } from './documents/content';
+import { homePage, siteSettings, aboutPage, servicesPage, contactPage } from './documents/singletons';
+
+export const SINGLETONS = ['homePage', 'siteSettings', 'aboutPage', 'servicesPage', 'contactPage'];
+export const schemaTypes = [homePage, video, photoAlbum, blog, category, aboutPage, servicesPage, contactPage, siteSettings, seo, link, ...homeBlocks];

@@ -1,0 +1,45 @@
+# Website editing guide
+
+Log in to your dashboard (the address you were given, ending in `.sanity.studio`) with the email you were invited with.
+
+**Nothing changes on the website until you click the green Publish button.** The live site updates about a minute later.
+
+## Left menu
+
+| Menu item | Use it to |
+|---|---|
+| **Homepage** | Change the top banner and the sections below it |
+| **Videos** | Add or edit videos |
+| **Photos** | Add or edit photo projects |
+| **Blog posts** | Write articles |
+| **Categories** | Create the names used for filtering (Commercial, Fashion…) |
+| **Other pages** | Edit About, Services, Contact |
+| **Site settings** | Menu links, logo, contact details, social links |
+
+## Add a video
+1. Videos → **+** (top right).
+2. Type a title and click **Generate** next to the web address.
+3. Paste the YouTube or Gumlet link. Gumlet videos need a thumbnail image.
+4. Add a description and categories, then **Publish**.
+
+## Add a photo project
+1. Photos → **+**. Title, **Generate**, description.
+2. Under **Photos** click Upload and select many images at once.
+3. Open the photo you want as the cover and tick **Use as featured photo**.
+4. Use the crop tool on an image to choose which part stays visible on phones.
+5. **Publish**.
+
+## Write a blog post
+1. Blog posts → **+**. Title, **Generate**, short summary, cover image.
+2. In **Article** just type. Use the **+** in the text for photos and videos (paste a YouTube or Gumlet link).
+3. Open the **SEO & sharing** tab to set what Google shows. Leave blank to use the summary.
+4. **Publish**.
+
+## Change the homepage
+Open **Homepage**. The **Top banner** tab holds the headline (put *asterisks* around words to make them italic), button and background. The **Page sections** tab lists every block on the page: drag to reorder, **+ Add item** for new ones, and the three dots to delete.
+
+Rows of work can show the newest videos, photos or posts automatically, or hand-picked items.
+The **big featured item** section lets you choose exactly which video, photo project or post to feature.
+
+## Hide something
+Set a **future publication date** to keep it hidden until that day, or delete it. Use the **Hide from search engines** switch inside SEO to keep a page off Google.

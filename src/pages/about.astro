@@ -1,20 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Rich from '../components/Rich.astro';
-import { site } from '../data/site';
-const a = site.about;
+import Picture from '../components/Picture.astro';
+import PortableBody from '../components/PortableBody.astro';
+import { getAbout } from '../lib/content';
+import { richHtml } from '../lib/links';
+import { breadcrumbs } from '../lib/seo';
+const a = await getAbout();
 ---
-<Layout title="About" description="A small team of directors, cinematographers, editors and designers.">
+<Layout title="About" exactTitle={a.seo.title} description={a.seo.description ?? a.intro} image={a.seo.image ?? a.image} noindex={a.seo.noIndex}
+  jsonLd={[breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }])]}>
   <div class="wrap page-top section" style="padding-top:clamp(8rem,22vh,13rem)">
     <div class="split">
       <div>
-        <h1 class="display"><Rich parts={a.heading} /></h1>
-        <div class="prose" style="margin-top:2rem">{a.paragraphs.map((p) => <p class="mut">{p}</p>)}</div>
-        <ul class="values">{a.values.map((v) => <li><h3>{v.title}</h3><p>{v.text}</p></li>)}</ul>
+        <h1 class="display" set:html={richHtml(a.heading)} />
+        {a.intro && <p class="lead page-intro">{a.intro}</p>}
+        <div style="margin-top:2rem"><PortableBody blocks={a.body} /></div>
+        {a.values.length > 0 && <ul class="values">{a.values.map((v) => <li><h3>{v.title}</h3><p>{v.text}</p></li>)}</ul>}
       </div>
-      <div class="ph" style={`aspect-ratio:${a.image.width}/${a.image.height};background:#161616`}>
-        <img src={a.image.src} width={a.image.width} height={a.image.height} alt={a.image.alt} loading="eager" />
-      </div>
+      {a.image && <Picture photo={a.image} fit="natural" eager sizes="(min-width:900px) 40vw, 92vw" width={1400} />}
     </div>
   </div>
 </Layout>
