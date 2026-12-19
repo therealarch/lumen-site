@@ -274,6 +274,8 @@ form.contact { display: grid; gap: 1.25rem; }
 .player-fig { margin: 0; }
 .player { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
 .player iframe, .player video, .embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Matches the embedded page, so browsers keep it see-through and vertical videos sit on black, not white. */
+iframe { color-scheme: light; }
 .embed { cursor: pointer; display: block; }
 .embed img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), opacity .3s; }
 .embed:hover img { transform: scale(1.03); }

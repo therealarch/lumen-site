@@ -21,7 +21,7 @@ const { sections } = Astro.props as { sections: Section[] };
             {s.card.tags.length > 0 && <div class="card-tags" style="position:static">{s.card.tags.map((t) => <span class="pill">{t}</span>)}</div>}
             <h2 class="h2">{s.card.title}</h2>
             {s.card.excerpt && <p>{s.card.excerpt}</p>}
-            <span class="mut">{formatDate(s.card.date)}</span>
+            {s.card.type !== 'video' && <span class="mut">{formatDate(s.card.date)}</span>}
           </div>
         </a>
       </section>
