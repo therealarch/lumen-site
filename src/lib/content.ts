@@ -98,8 +98,20 @@ export function toCard(i: Item): Card {
   return { ...base, image: i.cover, excerpt: i.excerpt };
 }
 
-/* ── Fetching (memoised: one request per type per build) ── */
-const memo = <T>(fn: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ??= fn()); };
+/* ── Fetching (shared for a few seconds, so one page render asks for each type only once) ── */
+const SHARE_MS = 5000;
+const memo = <T>(fn: () => Promise<T>) => {
+  let p: Promise<T> | undefined;
+  let at = 0;
+  return () => {
+    if (!p || Date.now() - at > SHARE_MS) {
+      const next = fn();
+      p = next; at = Date.now();
+      next.catch(() => { if (p === next) p = undefined; }); // never keep a failed request
+    }
+    return p;
+  };
+};
 const fetchQ = <T = any>(q: string) => client!.fetch<T>(q);
 
 export const getVideos = memo<Video[]>(async () => (isDemo ? demoVideos : (await fetchQ<any[]>(VIDEOS_QUERY)).map(toVideo)));

@@ -7,11 +7,10 @@ import { getAlbums, formatDate, related, toCard, urlFor } from '../../lib/conten
 import { photoUrl } from '../../lib/images';
 import { abs, breadcrumbs, snippet } from '../../lib/seo';
 
-export async function getStaticPaths() {
-  const albums = await getAlbums();
-  return albums.map((a) => ({ params: { slug: a.slug }, props: { a, more: related(albums, a) } }));
-}
-const { a, more } = Astro.props;
+const albums = await getAlbums();
+const a = albums.find((i) => i.slug === Astro.params.slug);
+if (!a) return new Response(null, { status: 404 });
+const more = related(albums, a);
 const lead = a.featuredImage;
 const rest = a.images.filter((i) => i.id !== lead?.id);
 const paras = a.description.split(/\n+/).filter(Boolean);

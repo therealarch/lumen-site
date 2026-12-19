@@ -22,7 +22,7 @@ const { title, exactTitle, description, image, noindex = false, type = 'website'
 const s = await getSettings();
 const fullTitle = exactTitle ?? (title ? `${title} | ${s.name}` : `${s.name} | ${s.descriptor}`);
 const desc = (description || s.description).replace(/\s+/g, ' ').trim().slice(0, 300);
-const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const canonical = new URL(Astro.url.pathname.replace(/\/*$/, '/'), Astro.site).toString();
 const pick = image ?? s.defaultSeoImage;
 const imgPath = typeof pick === 'string' ? pick : pick ? ogUrl(pick) : '/placeholder/hero.jpg';
 const og = imgPath.startsWith('http') ? imgPath : new URL(imgPath, Astro.site).toString();

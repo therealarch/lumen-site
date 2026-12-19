@@ -1,6 +1,6 @@
 # Lumen&Co: Astro + Sanity
 
-A static Astro site where **everything is edited in a Sanity dashboard**: the homepage layout, menu, videos, photo projects, blog, pages and SEO.
+An Astro site where **everything is edited in a Sanity dashboard**: the homepage layout, menu, videos, photo projects, blog, pages and SEO.
 
 Without a Sanity project connected, the site shows built-in **sample content** (`src/data/demo.ts`) so you can preview it right away:
 
@@ -43,6 +43,6 @@ Paste any of these into a video field:
    - `SANITY_DATASET`: `production`
    - `PUBLIC_SITE_URL`: the live domain, e.g. `https://www.example.com`
    - `PUBLIC_WEB3FORMS_KEY`: optional, a free key from web3forms.com so the contact form sends email
-4. **Auto-update:** the site is static, so it rebuilds when content changes. Create a deploy hook on the host (Vercel: Settings → Git → Deploy Hooks), then in sanity.io/manage → API → Webhooks add it with trigger *Create, Update, Delete*, dataset `production`, drafts **off**.
+4. **Auto-update:** nothing to set up. Pages are cached and refreshed from the dashboard at most once a minute (`isr` in `astro.config.mjs`), so published changes appear without a rebuild or webhook.
 
 See `CLIENT-GUIDE.md` for the editor's instructions.

@@ -8,11 +8,10 @@ import { getBlogs, getSettings, formatDate, related, toCard, urlFor } from '../.
 import { ogUrl } from '../../lib/images';
 import { abs, breadcrumbs } from '../../lib/seo';
 
-export async function getStaticPaths() {
-  const blogs = await getBlogs();
-  return blogs.map((b) => ({ params: { slug: b.slug }, props: { b, more: related(blogs, b) } }));
-}
-const { b, more } = Astro.props;
+const blogs = await getBlogs();
+const b = blogs.find((i) => i.slug === Astro.params.slug);
+if (!b) return new Response(null, { status: 404 });
+const more = related(blogs, b);
 const s = await getSettings();
 const desc = b.seo.description ?? b.excerpt;
 const ld = [

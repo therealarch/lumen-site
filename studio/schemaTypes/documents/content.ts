@@ -12,7 +12,7 @@ const slugField = defineField({
 });
 const dateField = defineField({
   name: 'publishedAt', title: 'Publication date', type: 'datetime', initialValue: () => new Date().toISOString(),
-  description: 'A future date keeps it hidden until that day (after the next site update).', validation: (r) => r.required(),
+  description: 'A future date keeps it hidden until that day (the site picks it up by itself).', validation: (r) => r.required(),
 });
 const categoriesField = defineField({
   name: 'categories', title: 'Categories', type: 'array', of: [defineArrayMember({ type: 'reference', to: [{ type: 'category' }] })],
