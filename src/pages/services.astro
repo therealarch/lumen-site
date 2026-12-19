@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+---
+<Layout title="Services" description="Pre-production, production and post-production under one roof.">
+  <div class="wrap page-top">
+    <h1 class="display">Services</h1>
+    <p class="lead" style="margin-top:1.25rem">So, what is it you actually do? Everything between the brief and the final cut.</p>
+  </div>
+  <section class="wrap section" style="padding-top:4rem">
+    {site.services.map((s) => (
+      <div class="svc reveal">
+        <h2>{s.title}</h2>
+        <div><p class="lead">{s.text}</p><div class="svc-tags">{s.tags.map((t) => <span class="pill">{t}</span>)}</div></div>
+      </div>
+    ))}
+  </section>
+  <section class="wrap cta-band" style="padding-bottom:2rem">
+    <h2 class="h2">Have a brief in mind?</h2>
+    <a class="btn solid" href="/contact/">Start a project</a>
+  </section>
+</Layout>

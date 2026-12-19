@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Picture from '../../components/Picture.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, formatDate } from '../../lib/content';
+import { photoUrl } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { slug: post.slug }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const lead = post.featuredImage;
+const rest = post.images.filter((i) => i.id !== lead?.id);
+const all = lead ? [lead, ...rest] : rest;
+const og = lead ? photoUrl(lead, 1200) : undefined;
+const paras = post.description.split(/\n+/).filter(Boolean);
+---
+<Layout title={post.title} description={paras[0]} image={og} type="article">
+  <article class="wrap page-top">
+    <a class="back" href="/work/"><Icon name="arrow-left" />All work</a>
+    <header class="post-head">
+      <h1 class="display">{post.title}</h1>
+      <div class="post-meta">
+        <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+        {post.categories.map((c) => <a class="pill" href={`/work/?category=${c.slug}`}>{c.title}</a>)}
+        {post.videoUrl && <a class="btn" href={post.videoUrl} target="_blank" rel="noopener"><span class="dot"></span>Watch the film</a>}
+      </div>
+      <div class="prose">{paras.map((p) => <p>{p}</p>)}</div>
+    </header>
+
+    {lead && <div class="hero-shot"><Picture photo={lead} fit="natural" eager sizes="(min-width:1360px) 1280px, 92vw" width={1800} /></div>}
+    {rest.length > 0 && (
+      <div class="gallery">
+        {rest.map((img) => (
+          <button type="button" data-lb data-full={photoUrl(img, 2000)} data-alt={img.alt} aria-label={`Enlarge: ${img.alt}`}>
+            <Picture photo={img} fit="natural" sizes="(min-width:900px) 46vw, 92vw" width={1200} />
+          </button>
+        ))}
+      </div>
+    )}
+
+    <nav class="pn" aria-label="More work">
+      {newer ? <a href={`/work/${newer.slug}/`}><small>Newer</small><span>{newer.title}</span></a> : <span></span>}
+      {older ? <a href={`/work/${older.slug}/`}><small>Older</small><span>{older.title}</span></a> : <span></span>}
+    </nav>
+  </article>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+    <div class="lb-bar"><span data-lb-count></span><button class="lb-close" data-lb-close aria-label="Close"><Icon name="close" /></button></div>
+    <button class="lb-btn lb-prev" data-lb-prev aria-label="Previous image"><Icon name="arrow-left" /></button>
+    <div class="lb-stage"><img alt="" /></div>
+    <button class="lb-btn lb-next" data-lb-next aria-label="Next image"><Icon name="arrow-right" /></button>
+  </dialog>
+</Layout>

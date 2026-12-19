@@ -1,0 +1,11 @@
+---
+import type { Post } from '../lib/types';
+import Picture from './Picture.astro';
+interface Props { post: Post; sizes?: string; attrs?: Record<string, string | undefined> }
+const { post, sizes = '(min-width: 900px) 24rem, 80vw', attrs = {} } = Astro.props;
+---
+<a class="card" href={`/work/${post.slug}/`} {...attrs}>
+  {post.featuredImage && <Picture photo={post.featuredImage} sizes={sizes} width={900} />}
+  {post.categories.length > 0 && <div class="card-tags">{post.categories.slice(0, 2).map((c) => <span class="pill">{c.title}</span>)}</div>}
+  <div class="card-body"><h3 class="card-title">{post.title}</h3></div>
+</a>

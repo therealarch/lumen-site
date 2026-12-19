@@ -1,0 +1,14 @@
+---
+import type { Photo } from '../lib/types';
+import { photoSrcset, photoUrl } from '../lib/images';
+interface Props { photo: Photo; sizes?: string; width?: number; eager?: boolean; fit?: 'cover' | 'natural'; class?: string }
+const { photo, sizes = '100vw', width = 1280, eager = false, fit = 'cover', class: cls = '' } = Astro.props;
+const style = [
+  photo.lqip ? `background-image:url(${photo.lqip})` : 'background:#161616',
+  fit === 'natural' ? `aspect-ratio:${photo.width}/${photo.height}` : '',
+].filter(Boolean).join(';');
+---
+<div class:list={['ph', cls]} style={style}>
+  <img src={photoUrl(photo, width)} srcset={photoSrcset(photo)} sizes={sizes} width={photo.width} height={photo.height}
+    alt={photo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</div>

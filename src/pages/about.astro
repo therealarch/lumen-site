@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Rich from '../components/Rich.astro';
+import { site } from '../data/site';
+const a = site.about;
+---
+<Layout title="About" description="A small team of directors, cinematographers, editors and designers.">
+  <div class="wrap page-top section" style="padding-top:clamp(8rem,22vh,13rem)">
+    <div class="split">
+      <div>
+        <h1 class="display"><Rich parts={a.heading} /></h1>
+        <div class="prose" style="margin-top:2rem">{a.paragraphs.map((p) => <p class="mut">{p}</p>)}</div>
+        <ul class="values">{a.values.map((v) => <li><h3>{v.title}</h3><p>{v.text}</p></li>)}</ul>
+      </div>
+      <div class="ph" style={`aspect-ratio:${a.image.width}/${a.image.height};background:#161616`}>
+        <img src={a.image.src} width={a.image.width} height={a.image.height} alt={a.image.alt} loading="eager" />
+      </div>
+    </div>
+  </div>
+</Layout>

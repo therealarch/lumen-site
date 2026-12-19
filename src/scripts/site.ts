@@ -1,0 +1,149 @@
+/* One small script for the whole site. Every feature no-ops if its markup is absent. */
+const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+
+const header = $('#site-header');
+const onScroll = () => header?.classList.toggle('scrolled', scrollY > 24);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* Fade images in as they load */
+$$<HTMLImageElement>('.ph img').forEach((img) => {
+  const done = () => img.classList.add('is-loaded');
+  if (img.complete && img.naturalWidth) done();
+  else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
+});
+
+/* Slide-in menu */
+const menu = $('#menu'), openBtn = $('#menu-open');
+if (menu && openBtn) {
+  const closeBtn = $('#menu-close')!;
+  const setOpen = (open: boolean) => {
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', String(!open));
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    (open ? closeBtn : openBtn).focus({ preventScroll: true });
+  };
+  openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  $$('[data-menu-close]', menu).forEach((e) => e.addEventListener('click', () => setOpen(false)));
+  addEventListener('keydown', (e) => {
+    if (!menu.classList.contains('open')) return;
+    if (e.key === 'Escape') setOpen(false);
+    if (e.key === 'Tab') {
+      const f = $$<HTMLElement>('a, button', menu), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+}
+
+/* Scroll reveal + stat counters */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const count = (el: HTMLElement) => {
+  const m = (el.dataset.n ?? '').match(/^(\D*)([\d.]+)(.*)$/);
+  if (!m) return;
+  const n = +m[2], dec = (m[2].split('.')[1] ?? '').length, t0 = performance.now();
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - t0) / 1600);
+    el.textContent = m[1] + (n * (1 - (1 - p) ** 3)).toFixed(dec) + m[3];
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const el = e.target as HTMLElement;
+  el.classList.add('in');
+  if (el.dataset.n && !reduce) count(el);
+  io.unobserve(el);
+}), { threshold: 0.2 });
+$$('.reveal, [data-n]').forEach((el) => {
+  if (el.dataset.n && !reduce) el.textContent = el.dataset.n.replace(/[\d.]+/, '0');
+  io.observe(el);
+});
+
+/* Carousel arrows */
+$$('[data-carousel]').forEach((root) => {
+  const track = $('[data-track]', root)!;
+  const prev = $<HTMLButtonElement>('[data-prev]', root)!, next = $<HTMLButtonElement>('[data-next]', root)!;
+  const step = () => (track.querySelector('.card')?.getBoundingClientRect().width ?? 300) + 20;
+  const sync = () => {
+    prev.disabled = track.scrollLeft < 8;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+  };
+  prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+  next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+  track.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync);
+  sync();
+});
+
+/* Archive filter (deep-linkable via ?category=slug) */
+const filters = $('[data-filters]');
+if (filters) {
+  const buttons = $$<HTMLButtonElement>('button[data-filter]', filters);
+  const cards = $$('[data-cats]'), empty = $('[data-empty]'), live = $('[data-live]');
+  const apply = (slug: string, push = true) => {
+    if (!buttons.some((b) => b.dataset.filter === slug)) slug = 'all';
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = slug === 'all' || (c.dataset.cats ?? '').split(' ').includes(slug);
+      c.hidden = !ok; if (ok) shown++;
+    });
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === slug)));
+    if (empty) empty.hidden = shown > 0;
+    if (live) live.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'} shown`;
+    if (push) {
+      const u = new URL(location.href);
+      if (slug === 'all') u.searchParams.delete('category'); else u.searchParams.set('category', slug);
+      history.replaceState(null, '', u);
+    }
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+  apply(new URLSearchParams(location.search).get('category') ?? 'all', false);
+}
+
+/* Lightbox */
+const lb = $<HTMLDialogElement>('#lightbox');
+if (lb) {
+  const thumbs = $$<HTMLButtonElement>('[data-lb]');
+  const img = $<HTMLImageElement>('img', lb)!, cap = $('[data-lb-count]', lb)!;
+  let i = 0;
+  const show = (n: number) => {
+    i = (n + thumbs.length) % thumbs.length;
+    img.src = thumbs[i].dataset.full!; img.alt = thumbs[i].dataset.alt ?? '';
+    cap.textContent = `${i + 1} / ${thumbs.length}`;
+  };
+  thumbs.forEach((t, n) => t.addEventListener('click', () => { show(n); lb.showModal(); document.body.style.overflow = 'hidden'; }));
+  $('[data-lb-prev]', lb)!.addEventListener('click', () => show(i - 1));
+  $('[data-lb-next]', lb)!.addEventListener('click', () => show(i + 1));
+  $('[data-lb-close]', lb)!.addEventListener('click', () => lb.close());
+  lb.addEventListener('close', () => { document.body.style.overflow = ''; });
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+}
+
+/* Contact form: Web3Forms if a key is set, otherwise falls back to a mailto: action */
+const form = $<HTMLFormElement>('form.contact');
+if (form) {
+  const status = $('.form-status', form)!, key = form.dataset.key;
+  form.addEventListener('submit', async (e) => {
+    const fd = new FormData(form);
+    if (fd.get('botcheck')) { e.preventDefault(); return; }
+    if (!key) return;
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('button[type=submit]', form)!;
+    btn.disabled = true; status.className = 'form-status'; status.textContent = 'Sending…';
+    fd.append('access_key', key); fd.append('subject', `New enquiry from ${fd.get('name')}`);
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.message);
+      form.reset(); status.textContent = 'Thanks, your message is on its way. We will reply within two working days.';
+    } catch {
+      status.className = 'form-status err'; status.textContent = 'That did not send. Please try again or email us directly.';
+    } finally { btn.disabled = false; }
+  });
+}

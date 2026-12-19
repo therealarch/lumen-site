@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="site-header" id="site-header">
+  <a href="/" class="logo" aria-label={`${site.name} home`}>{site.brand}</a>
+  <button class="menu-btn" id="menu-open" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><Icon name="menu" /></button>
+</header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Main menu" aria-hidden="true">
+  <div class="menu-scrim" data-menu-close></div>
+  <div class="menu-panel">
+    <div class="menu-top"><button class="menu-btn" id="menu-close" aria-label="Close menu"><Icon name="close" /></button></div>
+    <nav>
+      <ul class="menu-list">
+        {site.nav.map((n, i) => (
+          <li><a href={n.href} style={`--i:${i}`} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}<Icon name="arrow-right" /></a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-foot"><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></div>
+  </div>
+</div>

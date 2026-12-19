@@ -1,0 +1,12 @@
+---
+import { site } from '../data/site';
+---
+<div class="marquees" aria-label="Clients we have worked with">
+  {[false, true].map((rev) => (
+    <div class:list={['mq', { rev }]} aria-hidden={rev ? 'true' : undefined}>
+      {[0, 1].map(() => (
+        <div class="mq-track">{site.clients.map((c) => <span class="mq-item">{c.logo ? <img src={c.logo} alt={c.name} height="32" /> : c.name}</span>)}</div>
+      ))}
+    </div>
+  ))}
+</div>
