@@ -10,7 +10,7 @@ import { photoUrl } from '../lib/images';
 const home = await getHome();
 const h = home.hero;
 const bg = parseVideo(h.bgVideoUrl);
-const bgYouTube = bg.kind === 'youtube' ? `${bg.embedUrl}&autoplay=1&mute=1&loop=1&playlist=${bg.id}&controls=0&disablekb=1&iv_load_policy=3&enablejsapi=1` : undefined;
+const bgYouTube = bg.kind === 'youtube' ? `${bg.embedUrl}&autoplay=1&mute=1&controls=0&disablekb=1&iv_load_policy=3&enablejsapi=1` : undefined;
 const reel = parseVideo(h.reelUrl);
 const reelSrc = reel.embedUrl ? withAutoplay(reel.embedUrl) : undefined;
 const hasBtn = h.buttonLabel && (reelSrc || h.buttonLink);

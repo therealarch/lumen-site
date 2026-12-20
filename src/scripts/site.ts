@@ -14,16 +14,39 @@ $$<HTMLImageElement>('.ph img').forEach((img) => {
   else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
 });
 
-/* YouTube background on the homepage: loads after the page, and covers the image only once it is really playing */
+/* YouTube background on the homepage. YouTube shows its buttons for a few seconds whenever a video starts, pauses or
+   loads, so the image covers the player until it has played undisturbed, and again while the video restarts. */
 const bg = $('[data-bg]');
 if (bg && !matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('load', () => {
+  const CLEAR_MS = 5000, END_S = 1.5;
+  let timer = 0, duration = 0, restarting = false;
   const f = document.createElement('iframe');
   f.src = bg.dataset.bg!; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = 'Background video';
   f.setAttribute('aria-hidden', 'true');
-  f.addEventListener('load', () => f.contentWindow?.postMessage('{"event":"listening","id":1}', '*'));
+  const send = (msg: object) => f.contentWindow?.postMessage(JSON.stringify({ id: 1, ...msg }), '*');
+  const cover = () => { clearTimeout(timer); f.classList.remove('on'); };
+  f.addEventListener('load', () => send({ event: 'listening' }));
   addEventListener('message', (e) => {
     if (e.source !== f.contentWindow || typeof e.data !== 'string') return;
-    try { if (JSON.parse(e.data).info?.playerState === 1) f.classList.add('on'); } catch { /* not a player message */ }
+    let info: { playerState?: number; currentTime?: number; duration?: number } | undefined;
+    try { info = JSON.parse(e.data).info; } catch { return; }
+    if (!info) return;
+    if (info.duration) duration = info.duration;
+    if (info.playerState !== undefined) {
+      cover();
+      if (info.playerState === 1) timer = window.setTimeout(() => f.classList.add('on'), CLEAR_MS);
+    }
+    if (info.currentTime === undefined || !duration) return;
+    if (info.currentTime < duration - END_S) restarting = false;
+    else if (!restarting) {
+      restarting = true;
+      cover();
+      setTimeout(() => {
+        send({ event: 'command', func: 'seekTo', args: [0, true] });
+        send({ event: 'command', func: 'playVideo', args: [] });
+        timer = window.setTimeout(() => f.classList.add('on'), CLEAR_MS);
+      }, 400);
+    }
   });
   bg.append(f);
 });
