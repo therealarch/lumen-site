@@ -14,7 +14,7 @@ const { sections } = Astro.props as { sections: Section[] };
       <section class="section wrap">
         {s.label && <p class="mut reveal" style="margin-bottom:1.25rem">{s.label}</p>}
         <a class="feature reveal" href={s.card.href} data-play={s.card.playUrl} data-title={s.card.playUrl && s.card.title} aria-label={s.card.playUrl && `Play video: ${s.card.title}`}>
-          {s.card.image ? <Picture photo={s.card.image} sizes="(min-width:1360px) 1280px, 92vw" width={1800} />
+          {s.card.image ? <Picture photo={s.card.image} sizes="(min-width:1560px) 1440px, 92vw" width={1800} />
             : s.card.thumbUrl ? <div class="ph"><img src={s.card.thumbUrl} alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" /></div> : <div class="ph ph-empty"></div>}
           {s.card.type === 'video' && <span class="play-btn" aria-hidden="true"></span>}
           <div class="feature-body">
@@ -38,7 +38,7 @@ const { sections } = Astro.props as { sections: Section[] };
           )}
         </div>
         {s.layout === 'carousel'
-          ? <div class="track" data-track>{s.cards.map((c) => <Card card={c} />)}</div>
+          ? <div class="wrap"><div class="track" data-track>{s.cards.map((c) => <Card card={c} />)}</div></div>
           : <div class="wrap"><div class="grid">{s.cards.map((c) => <Card card={c} sizes="(min-width:900px) 24rem, 92vw" />)}</div></div>}
         {s.button && <div class="wrap center" style="margin-top:2.5rem"><a class="btn" href={s.button.href} target={s.button.external ? '_blank' : undefined}>{s.button.label ?? 'View all'}<Icon name="arrow-right" /></a></div>}
       </section>

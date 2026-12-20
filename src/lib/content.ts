@@ -44,7 +44,7 @@ export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
 
 export const HOME_QUERY = `*[_id == "homePage"][0]{
   ${SEO},
-  hero{ headline, text, buttonLabel, reelUrl, bgType, "bgImage": bgImage${IMG}, bgVideoUrl, buttonLink${LINK} },
+  hero{ headline, text, buttonLabel, reelUrl, bgType, "bgImage": bgImage${IMG}, "bgVideoFile": bgVideoFile.asset->url, bgVideoUrl, buttonLink${LINK} },
   sections[]{ _key, _type, label, heading, text, source, count, layout,
     "ref": item._ref, "refs": items[]._ref, button${LINK},
     "panels": panels[]{ title, description, "image": image${IMG}, button${LINK} },
@@ -233,7 +233,7 @@ export const getHome = memo<HomePage>(async () => {
     hero: {
       headline: h.headline || DEFAULT_HERO.headline, text: h.text ?? DEFAULT_HERO.text, buttonLabel: h.buttonLabel ?? DEFAULT_HERO.buttonLabel,
       reelUrl: h.reelUrl || undefined, buttonLink: toLink(h.buttonLink),
-      bgImage: h.bgType === 'video' ? toPhoto(h.bgImage) : toPhoto(h.bgImage, ''), bgVideoUrl: h.bgType === 'video' ? h.bgVideoUrl || undefined : undefined,
+      bgImage: h.bgType === 'video' ? toPhoto(h.bgImage) : toPhoto(h.bgImage, ''), bgVideoUrl: h.bgType === 'video' ? h.bgVideoFile || h.bgVideoUrl || undefined : undefined,
     },
     sections,
   };

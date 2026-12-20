@@ -2,7 +2,7 @@
 import type { Card } from '../lib/types';
 import Picture from './Picture.astro';
 interface Props { card: Card; sizes?: string; attrs?: Record<string, string | undefined> }
-const { card, sizes = '(min-width: 900px) 24rem, 80vw', attrs = {} } = Astro.props;
+const { card, sizes = '(min-width: 900px) 30rem, 82vw', attrs = {} } = Astro.props;
 ---
 <a class:list={['card', `card-${card.type}`]} href={card.href} {...attrs}>
   {card.image

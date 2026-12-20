@@ -19,8 +19,9 @@ export const homePage = defineType({
       defineField({ name: 'reelUrl', title: 'Showreel video link', type: 'url', description: 'A YouTube or Gumlet link. The button opens it in a pop-up player. Leave blank to make the button a normal link instead.' }),
       defineField({ name: 'buttonLink', title: 'Button link (if no showreel)', type: 'link', hidden: ({ parent }) => !!parent?.reelUrl }),
       defineField({ name: 'bgType', title: 'Background', type: 'string', initialValue: 'image', options: { layout: 'radio', list: [{ title: 'Image', value: 'image' }, { title: 'Looping video', value: 'video' }] } }),
-      defineField({ name: 'bgImage', title: 'Background image', type: 'image', options: { hotspot: true }, description: 'Use the crop/focus tool to choose which part stays visible on phones. If you use a video, this is the placeholder while it loads.' }),
-      defineField({ name: 'bgVideoUrl', title: 'Background video link', type: 'url', description: 'A YouTube link, a Gumlet .m3u8 link or a direct .mp4 link. Plays silently on loop.', hidden: ({ parent }) => parent?.bgType !== 'video' }),
+      defineField({ name: 'bgImage', title: 'Background image', type: 'image', options: { hotspot: true }, description: 'Use the crop/focus tool to choose which part stays visible on phones. If you use a video, this shows while it loads.' }),
+      defineField({ name: 'bgVideoFile', title: 'Upload a background video', type: 'file', options: { accept: 'video/mp4,video/webm' }, description: 'Plays silently and loops by itself. Best: an MP4 of 10 to 20 seconds, 1920×1080, under 15 MB, so the page stays fast.', hidden: ({ parent }) => parent?.bgType !== 'video' }),
+      defineField({ name: 'bgVideoUrl', title: 'Or use a video link', type: 'url', description: 'A YouTube link, a Gumlet .m3u8 link or a direct .mp4 link. Only used when no video is uploaded above.', hidden: ({ parent }) => parent?.bgType !== 'video' }),
     ] }),
     defineField({
       name: 'sections', title: 'Page sections', type: 'array', group: 'sections',
