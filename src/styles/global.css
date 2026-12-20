@@ -71,12 +71,22 @@ button.pill[aria-pressed='true'] { background: var(--fg); color: var(--bg); bord
 .menu-top .menu-btn { border: 0; }
 .menu-list { padding: clamp(1.5rem, 6vh, 4rem) clamp(1.5rem, 4vw, 3rem); }
 .menu-panel nav { margin-block: auto; }
-.menu-list a { display: flex; justify-content: space-between; align-items: center; padding-block: clamp(.7rem, 2.2vh, 1.15rem); border-bottom: 1px solid var(--line); font-size: clamp(2rem, 6vw, 3rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; opacity: 0; transform: translateX(1.5rem); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.menu-list a { display: flex; justify-content: space-between; align-items: center; padding: clamp(.7rem, 2.2vh, 1.15rem) 1rem; margin-inline: -1rem; border-bottom: 1px solid var(--line); font-size: clamp(2rem, 6vw, 3rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; opacity: 0; transform: translateX(1.5rem); transition: opacity .5s var(--ease), transform .5s var(--ease); }
 .menu-list li:last-child a { border-bottom: 0; }
 .menu.open .menu-list a { opacity: 1; transform: none; transition-delay: calc(var(--i) * 55ms + 150ms); }
 .menu-list a svg { width: 1.6rem; height: 1.6rem; color: var(--mut); flex: none; transition: transform .3s var(--ease), color .2s; }
 .menu-list a:hover svg, .menu-list a:focus-visible svg { transform: translateX(.4rem); color: var(--fg); }
-.menu-list a[aria-current='page'] { font-family: var(--font-pixel); font-weight: 400; letter-spacing: -.06em; }
+.menu-list a[aria-current='page'], .menu-list a[aria-current='page'] svg { background: var(--fg); color: var(--bg); }
+/* Two copies of the label sit on top of each other; the pixel one wipes in, in blocky steps, as the plain one wipes out */
+.swap { display: grid; }
+.swap > span, .swap::after { grid-area: 1 / 1; white-space: nowrap; transition: clip-path .32s steps(8); }
+.swap::after { content: attr(data-text); content: attr(data-text) / ''; font-family: var(--font-pixel); font-weight: 400; letter-spacing: -.06em; clip-path: inset(-10% 100% -10% 0); }
+a[aria-current='page'] .swap > span, a:focus-visible .swap > span { clip-path: inset(-10% 0 -10% 100%); }
+a[aria-current='page'] .swap::after, a:focus-visible .swap::after { clip-path: inset(-10% 0 -10% 0); }
+@media (hover: hover) {
+  a:hover .swap > span { clip-path: inset(-10% 0 -10% 100%); }
+  a:hover .swap::after { clip-path: inset(-10% 0 -10% 0); }
+}
 .menu-foot { padding: 1.5rem clamp(1.5rem, 4vw, 3rem) 2rem; color: var(--mut); font-size: .85rem; }
 
 /* Hero */

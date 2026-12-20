@@ -18,7 +18,7 @@ const isCurrent = (href: string) => !/^https?:/.test(href) && (href === '/' ? pa
       <ul class="menu-list">
         {s.nav.map((n, i) => (
           <li><a href={n.href} style={`--i:${i}`} aria-current={isCurrent(n.href) ? 'page' : undefined}
-            target={n.external ? '_blank' : undefined} rel={n.external ? 'noopener' : undefined}>{n.label}<Icon name="arrow-right" /></a></li>
+            target={n.external ? '_blank' : undefined} rel={n.external ? 'noopener' : undefined}><span class="swap" data-text={n.label}><span>{n.label}</span></span><Icon name="arrow-right" /></a></li>
         ))}
       </ul>
     </nav>
