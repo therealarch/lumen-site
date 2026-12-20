@@ -27,7 +27,7 @@ const { sections } = Astro.props as { sections: Section[] };
       </section>
     );
     case 'carousel': return (
-      <section class="section" style="padding-top:0" data-carousel={s.layout === 'carousel' ? '' : undefined}>
+      <section class="section" data-carousel={s.layout === 'carousel' ? '' : undefined}>
         <div class="wrap carousel-head">
           {s.heading && <h2 class="h2 reveal" style="max-width:20ch" set:html={richHtml(s.heading)} />}
           {s.layout === 'carousel' && (
