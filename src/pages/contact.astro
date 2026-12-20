@@ -14,13 +14,13 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
         <h1 class="display" set:html={richHtml(c.heading)} />
         {c.intro && <p class="lead page-intro">{c.intro}</p>}
         <dl class="contact-info">
-          <div><dt>Email</dt><dd><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></dd></div>
-          <div><dt>Phone</dt><dd><a href={`tel:${s.contact.phone.replace(/\s/g, '')}`}>{s.contact.phone}</a></dd></div>
-          <div><dt>Studio</dt><dd>{s.contact.address.join(', ')}</dd></div>
+          {s.contact.email && <div><dt>Email</dt><dd><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></dd></div>}
+          {s.contact.phone && <div><dt>Phone</dt><dd><a href={`tel:${s.contact.phone.replace(/\s/g, '')}`}>{s.contact.phone}</a></dd></div>}
+          {s.contact.address.length > 0 && <div><dt>Studio</dt><dd>{s.contact.address.join(', ')}</dd></div>}
           {s.contact.hours && <div><dt>Hours</dt><dd>{s.contact.hours}</dd></div>}
         </dl>
       </div>
-      <form class="contact" data-key={key} action={`mailto:${s.contact.email}`} method="post" enctype="text/plain">
+      {(key || s.contact.email) && <form class="contact" data-key={key} action={`mailto:${s.contact.email}`} method="post" enctype="text/plain">
         <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
         <div class="field"><label for="type">Project type</label><select id="type" name="project_type">{s.projectTypes.map((t) => <option>{t}</option>)}</select></div>
@@ -28,7 +28,7 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
         <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <button class="btn solid" type="submit" style="justify-self:start">Send message</button>
         <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
+      </form>}
     </div>
   </div>
 </Layout>

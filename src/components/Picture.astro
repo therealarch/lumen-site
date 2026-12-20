@@ -4,7 +4,7 @@ import { photoSrcset, photoUrl } from '../lib/images';
 interface Props { photo: Photo; sizes?: string; width?: number; eager?: boolean; fit?: 'cover' | 'natural'; class?: string }
 const { photo, sizes = '100vw', width = 1280, eager = false, fit = 'cover', class: cls = '' } = Astro.props;
 const style = [
-  photo.lqip ? `background-image:url(${photo.lqip})` : 'background:#161616',
+  photo.lqip ? `background-image:url(${photo.lqip})` : 'background:#e6e6e6',
   fit === 'natural' ? `aspect-ratio:${photo.width}/${photo.height}` : '',
 ].filter(Boolean).join(';');
 const pos = photo.focal ? `object-position:${photo.focal.x.toFixed(1)}% ${photo.focal.y.toFixed(1)}%` : undefined;

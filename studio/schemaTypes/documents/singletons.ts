@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { HomeIcon, CogIcon, UsersIcon, CaseIcon, EnvelopeIcon } from '@sanity/icons';
 
-const HEADING_HELP = 'Put *asterisks* around words to show them in the italic style.';
+const HEADING_HELP = 'Put *asterisks* around words to show them in the pixel lettering style.';
 const bodyBlock = defineArrayMember({
   type: 'block', styles: [{ title: 'Normal', value: 'normal' }, { title: 'Heading', value: 'h2' }, { title: 'Quote', value: 'blockquote' }],
   lists: [{ title: 'Bullets', value: 'bullet' }],
@@ -20,7 +20,7 @@ export const homePage = defineType({
       defineField({ name: 'buttonLink', title: 'Button link (if no showreel)', type: 'link', hidden: ({ parent }) => !!parent?.reelUrl }),
       defineField({ name: 'bgType', title: 'Background', type: 'string', initialValue: 'image', options: { layout: 'radio', list: [{ title: 'Image', value: 'image' }, { title: 'Looping video', value: 'video' }] } }),
       defineField({ name: 'bgImage', title: 'Background image', type: 'image', options: { hotspot: true }, description: 'Use the crop/focus tool to choose which part stays visible on phones. If you use a video, this is the placeholder while it loads.' }),
-      defineField({ name: 'bgVideoUrl', title: 'Background video link', type: 'url', description: 'A Gumlet .m3u8 link or a direct .mp4 link. Plays silently on loop.', hidden: ({ parent }) => parent?.bgType !== 'video' }),
+      defineField({ name: 'bgVideoUrl', title: 'Background video link', type: 'url', description: 'A YouTube link, a Gumlet .m3u8 link or a direct .mp4 link. Plays silently on loop.', hidden: ({ parent }) => parent?.bgType !== 'video' }),
     ] }),
     defineField({
       name: 'sections', title: 'Page sections', type: 'array', group: 'sections',
@@ -36,9 +36,8 @@ export const siteSettings = defineType({
   name: 'siteSettings', title: 'Site settings', type: 'document', icon: CogIcon,
   groups: [{ name: 'brand', title: 'Brand', default: true }, { name: 'menu', title: 'Menu' }, { name: 'contact', title: 'Contact & social' }, { name: 'seo', title: 'Default SEO' }],
   fields: [
-    defineField({ name: 'siteName', title: 'Business name', type: 'string', group: 'brand', initialValue: 'Lumen&Co', validation: (r) => r.required() }),
-    defineField({ name: 'brand', title: 'Logo text', type: 'string', group: 'brand', description: 'Shown in the top-left corner if no logo image is uploaded.', initialValue: 'lumen&co' }),
-    defineField({ name: 'logo', title: 'Logo image (optional)', type: 'image', group: 'brand', description: 'A white or transparent PNG/SVG works best on the dark site.' }),
+    defineField({ name: 'siteName', title: 'Business name', type: 'string', group: 'brand', initialValue: 'River Street Pictures', validation: (r) => r.required() }),
+    defineField({ name: 'logo', title: 'Logo image (optional)', type: 'image', group: 'brand', description: 'Leave empty to use the River Street Pictures logo. To replace it, upload a black logo with a transparent background.' }),
     defineField({ name: 'descriptor', title: 'Tagline', type: 'string', group: 'brand', initialValue: 'Photo & Video Studio', description: 'Used in the browser tab title on the homepage.' }),
     defineField({ name: 'nav', title: 'Menu items', type: 'array', group: 'menu', description: 'The links in the slide-out menu. Drag to reorder.', of: [defineArrayMember({ type: 'link' })] }),
     defineField({ name: 'contact', title: 'Contact details', type: 'object', group: 'contact', fields: [

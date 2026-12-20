@@ -28,7 +28,7 @@ export interface Card {
 }
 
 export interface SiteSettings {
-  brand: string; name: string; descriptor: string; description: string; logo?: Photo;
+  name: string; descriptor: string; description: string; logo?: Photo;
   nav: Link[];
   contact: { address: string[]; email: string; phone: string; hours: string };
   socials: { label: string; url: string }[];

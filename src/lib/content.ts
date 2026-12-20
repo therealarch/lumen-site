@@ -38,7 +38,7 @@ export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)]
   title, "slug": slug.current, description, "cover": cover${IMG} }`;
 
 export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
-  brand, siteName, descriptor, description, footerNote, projectTypes,
+  siteName, descriptor, description, footerNote, projectTypes,
   "logo": logo${IMG}, "defaultSeoImage": defaultSeoImage${IMG},
   nav[]${LINK}, contact{ address, email, phone, hours }, socials[]{ label, url } }`;
 
@@ -142,15 +142,14 @@ export const getSettings = memo<SiteSettings>(async () => {
   if (!r) return DEFAULT_SETTINGS;
   const nav = (r.nav ?? []).map(toLink).filter(Boolean) as SiteSettings['nav'];
   return {
-    brand: r.brand || DEFAULT_SETTINGS.brand, name: r.siteName || DEFAULT_SETTINGS.name,
+    name: r.siteName || DEFAULT_SETTINGS.name,
     descriptor: r.descriptor ?? DEFAULT_SETTINGS.descriptor, description: r.description || DEFAULT_SETTINGS.description,
     logo: toPhoto(r.logo, r.siteName), defaultSeoImage: toPhoto(r.defaultSeoImage, r.siteName),
     nav: nav.length ? nav : DEFAULT_SETTINGS.nav,
     contact: {
-      address: (r.contact?.address ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean).length
-        ? r.contact.address.split('\n').map((s: string) => s.trim()).filter(Boolean) : DEFAULT_SETTINGS.contact.address,
-      email: r.contact?.email || DEFAULT_SETTINGS.contact.email, phone: r.contact?.phone || DEFAULT_SETTINGS.contact.phone,
-      hours: r.contact?.hours ?? DEFAULT_SETTINGS.contact.hours,
+      // Anything left blank in the dashboard is simply not shown.
+      address: (r.contact?.address ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean),
+      email: r.contact?.email ?? '', phone: r.contact?.phone ?? '', hours: r.contact?.hours ?? '',
     },
     socials: (r.socials ?? []).filter((s: any) => s?.url), footerNote: r.footerNote || undefined,
     projectTypes: r.projectTypes?.length ? r.projectTypes : DEFAULT_SETTINGS.projectTypes,

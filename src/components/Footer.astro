@@ -1,5 +1,6 @@
 ---
 import { getSettings } from '../lib/content';
+import Logo from './Logo.astro';
 const s = await getSettings();
 const year = new Date().getFullYear();
 ---
@@ -7,11 +8,11 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col">
-        <div class="foot-logo">{s.brand}</div>
-        <p class="mut">{s.contact.address.join(', ')}</p>
+        <div class="foot-logo"><Logo /></div>
+        {s.contact.address.length > 0 && <p class="mut">{s.contact.address.join(', ')}</p>}
         {s.contact.hours && <p class="mut">{s.contact.hours}</p>}
-        <a href={`mailto:${s.contact.email}`}>{s.contact.email}</a>
-        <a href={`tel:${s.contact.phone.replace(/\s/g, '')}`}>{s.contact.phone}</a>
+        {s.contact.email && <a href={`mailto:${s.contact.email}`}>{s.contact.email}</a>}
+        {s.contact.phone && <a href={`tel:${s.contact.phone.replace(/\s/g, '')}`}>{s.contact.phone}</a>}
       </div>
       <nav class="foot-col" aria-label="Footer"><h2>Pages</h2>{s.nav.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
       <div class="foot-col"><h2>Follow</h2>

@@ -1,4 +1,4 @@
-# Lumen&Co: Astro + Sanity
+# River Street Pictures: Astro + Sanity
 
 An Astro site where **everything is edited in a Sanity dashboard**: the homepage layout, menu, videos, photo projects, blog, pages and SEO.
 

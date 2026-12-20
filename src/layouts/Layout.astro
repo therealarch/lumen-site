@@ -28,7 +28,7 @@ const imgPath = typeof pick === 'string' ? pick : pick ? ogUrl(pick) : '/placeho
 const og = imgPath.startsWith('http') ? imgPath : new URL(imgPath, Astro.site).toString();
 const graph = [
   ...(Astro.url.pathname === '/' ? [
-    { '@context': 'https://schema.org', '@type': 'Organization', name: s.name, url: Astro.site?.toString(), email: s.contact.email, telephone: s.contact.phone,
+    { '@context': 'https://schema.org', '@type': 'Organization', name: s.name, url: Astro.site?.toString(), email: s.contact.email || undefined, telephone: s.contact.phone || undefined,
       sameAs: s.socials.map((x) => x.url) },
     { '@context': 'https://schema.org', '@type': 'WebSite', name: s.name, url: Astro.site?.toString() },
   ] : []),
@@ -43,7 +43,7 @@ const graph = [
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${s.name} blog`} href="/blog/rss.xml" />

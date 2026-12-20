@@ -14,6 +14,20 @@ $$<HTMLImageElement>('.ph img').forEach((img) => {
   else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
 });
 
+/* YouTube background on the homepage: loads after the page, and covers the image only once it is really playing */
+const bg = $('[data-bg]');
+if (bg && !matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('load', () => {
+  const f = document.createElement('iframe');
+  f.src = bg.dataset.bg!; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = 'Background video';
+  f.setAttribute('aria-hidden', 'true');
+  f.addEventListener('load', () => f.contentWindow?.postMessage('{"event":"listening","id":1}', '*'));
+  addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow || typeof e.data !== 'string') return;
+    try { if (JSON.parse(e.data).info?.playerState === 1) f.classList.add('on'); } catch { /* not a player message */ }
+  });
+  bg.append(f);
+});
+
 /* Slide-in menu */
 const menu = $('#menu'), openBtn = $('#menu-open');
 if (menu && openBtn) {

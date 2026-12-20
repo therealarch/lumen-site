@@ -9,7 +9,7 @@ const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
 
 export default defineConfig({
   name: 'default',
-  title: 'Lumen&Co Studio',
+  title: 'River Street Pictures',
   projectId,
   dataset,
   plugins: [

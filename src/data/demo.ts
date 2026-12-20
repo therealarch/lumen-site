@@ -53,7 +53,7 @@ export const demoAlbums: Album[] = [
 const blk = (k: string, text: string, style = 'normal'): any => ({ _type: 'block', _key: k, style, markDefs: [], children: [{ _type: 'span', _key: k + 's', text, marks: [] }] });
 const li = (k: string, text: string): any => ({ ...blk(k, text), listItem: 'bullet', level: 1 });
 const blog = (i: number, title: string, slug: string, date: string, excerpt: string, cover: string, cats: any[], body: any[]): Blog => ({
-  type: 'blog', id: `b${i}`, title, slug, publishedAt: date, excerpt, author: 'The Lumen&Co team', cover: photo(cover, title), categories: cats, body,
+  type: 'blog', id: `b${i}`, title, slug, publishedAt: date, excerpt, author: 'The River Street Pictures team', cover: photo(cover, title), categories: cats, body,
   readingMinutes: Math.max(1, Math.round(body.map((b) => (b.children ?? []).map((c: any) => c.text).join(' ')).join(' ').split(/\s+/).length / 200)), seo: {},
 });
 export const demoBlogs: Blog[] = [

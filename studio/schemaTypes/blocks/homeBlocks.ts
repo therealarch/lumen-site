@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { BlockContentIcon, ImagesIcon, TextIcon, UlistIcon, StarIcon, TagIcon, BillIcon, PlayIcon } from '@sanity/icons';
 
-const HEADING_HELP = 'Put *asterisks* around words to show them in the italic style, e.g. Some of our *recent magic*.';
+const HEADING_HELP = 'Put *asterisks* around words to show them in the pixel lettering style, e.g. Some of our *recent magic*.';
 const refs = [{ type: 'video' }, { type: 'photoAlbum' }, { type: 'blog' }];
 
 export const featuredBlock = defineType({

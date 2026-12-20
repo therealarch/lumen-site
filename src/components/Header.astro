@@ -1,15 +1,13 @@
 ---
 import { getSettings } from '../lib/content';
-import { photoUrl } from '../lib/images';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 const s = await getSettings();
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => !/^https?:/.test(href) && (href === '/' ? path === '/' : path.startsWith(href));
 ---
 <header class="site-header" id="site-header">
-  <a href="/" class="logo" aria-label={`${s.name} home`}>
-    {s.logo ? <img src={photoUrl(s.logo, 400)} alt={s.name} height="32" style="height:2rem;width:auto" /> : s.brand}
-  </a>
+  <a href="/" class="logo" aria-label={`${s.name} home`}><Logo /></a>
   <button class="menu-btn" id="menu-open" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><Icon name="menu" /></button>
 </header>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Main menu" aria-hidden="true">
@@ -24,6 +22,6 @@ const isCurrent = (href: string) => !/^https?:/.test(href) && (href === '/' ? pa
         ))}
       </ul>
     </nav>
-    <div class="menu-foot"><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></div>
+    {s.contact.email && <div class="menu-foot"><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></div>}
   </div>
 </div>

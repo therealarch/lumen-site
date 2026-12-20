@@ -36,7 +36,7 @@ Log in to your dashboard (the address you were given, ending in `.sanity.studio`
 4. **Publish**.
 
 ## Change the homepage
-Open **Homepage**. The **Top banner** tab holds the headline (put *asterisks* around words to make them italic), button and background. The **Page sections** tab lists every block on the page: drag to reorder, **+ Add item** for new ones, and the three dots to delete.
+Open **Homepage**. The **Top banner** tab holds the headline (put *asterisks* around words to show them in the pixel lettering), button and background. The **Page sections** tab lists every block on the page: drag to reorder, **+ Add item** for new ones, and the three dots to delete.
 
 Rows of work can show the newest videos, photos or posts automatically, or hand-picked items.
 The **big featured item** section lets you choose exactly which video, photo project or post to feature.
