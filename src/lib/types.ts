@@ -33,6 +33,7 @@ export interface SiteSettings {
   contact: { address: string[]; email: string; phone: string; hours: string };
   socials: { label: string; url: string }[];
   footerNote?: string; projectTypes: string[]; defaultSeoImage?: Photo;
+  intros: { videos: string; photos: string; blog: string };
 }
 
 export type Section =

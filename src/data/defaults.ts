@@ -7,6 +7,7 @@ import type { AboutPage, ContactPage, ServicesPage, SiteSettings } from '../lib/
 export const DEFAULT_SETTINGS: SiteSettings = {
   name: 'River Street Pictures',
   descriptor: 'Photo & Video Studio',
+  intros: { videos: 'Moving pictures, for big screens and small, vertical and wide.', photos: 'Single frames that say it all.', blog: 'Notes from the road: how the work gets made.' },
   description: 'An end-to-end photo and video production house. Commercials, fashion, food and hospitality, from first brief to final cut.',
   nav: [
     { label: 'Home', href: '/', external: false }, { label: 'Videos', href: '/videos/', external: false },

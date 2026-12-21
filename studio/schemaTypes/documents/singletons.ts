@@ -35,7 +35,7 @@ export const homePage = defineType({
 
 export const siteSettings = defineType({
   name: 'siteSettings', title: 'Site settings', type: 'document', icon: CogIcon,
-  groups: [{ name: 'brand', title: 'Brand', default: true }, { name: 'menu', title: 'Menu' }, { name: 'contact', title: 'Contact & social' }, { name: 'seo', title: 'Default SEO' }],
+  groups: [{ name: 'brand', title: 'Brand', default: true }, { name: 'menu', title: 'Menu' }, { name: 'contact', title: 'Contact & social' }, { name: 'pages', title: 'Page intros' }, { name: 'seo', title: 'Default SEO' }],
   fields: [
     defineField({ name: 'siteName', title: 'Business name', type: 'string', group: 'brand', initialValue: 'River Street Pictures', validation: (r) => r.required() }),
     defineField({ name: 'logo', title: 'Logo image (optional)', type: 'image', group: 'brand', description: 'Leave empty to use the River Street Pictures logo. To replace it, upload a black logo with a transparent background.' }),
@@ -53,6 +53,11 @@ export const siteSettings = defineType({
     ], preview: { select: { title: 'label', subtitle: 'url' } } })] }),
     defineField({ name: 'projectTypes', title: 'Contact form: project types', type: 'array', group: 'contact', of: [{ type: 'string' }], description: 'The options in the "Project type" dropdown on the Contact page.' }),
     defineField({ name: 'footerNote', title: 'Footer note', type: 'string', group: 'contact', description: 'Shown after the © line. Leave blank for "All rights reserved."' }),
+    defineField({ name: 'intros', title: 'Intro lines', type: 'object', group: 'pages', description: 'The line under the heading on each of these pages.', fields: [
+      defineField({ name: 'videos', title: 'Videos page', type: 'string', initialValue: 'Moving pictures, for big screens and small, vertical and wide.' }),
+      defineField({ name: 'photos', title: 'Photos page', type: 'string', initialValue: 'Single frames that say it all.' }),
+      defineField({ name: 'blog', title: 'Blog page', type: 'string', initialValue: 'Notes from the road: how the work gets made.' }),
+    ] }),
     defineField({ name: 'description', title: 'Default description for Google', type: 'text', rows: 3, group: 'seo', description: 'Used on any page that has no description of its own.' }),
     defineField({ name: 'defaultSeoImage', title: 'Default sharing image', type: 'image', group: 'seo', description: 'Used when a page is shared and has no image of its own. Best at 1200×630.' }),
   ],

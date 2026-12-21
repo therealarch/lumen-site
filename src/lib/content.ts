@@ -38,7 +38,7 @@ export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)]
   title, "slug": slug.current, description, "cover": cover${IMG} }`;
 
 export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
-  siteName, descriptor, description, footerNote, projectTypes,
+  siteName, descriptor, description, footerNote, projectTypes, intros,
   "logo": logo${IMG}, "defaultSeoImage": defaultSeoImage${IMG},
   nav[]${LINK}, contact{ address, email, phone, hours }, socials[]{ label, url } }`;
 
@@ -153,6 +153,7 @@ export const getSettings = memo<SiteSettings>(async () => {
     },
     socials: (r.socials ?? []).filter((s: any) => s?.url), footerNote: r.footerNote || undefined,
     projectTypes: r.projectTypes?.length ? r.projectTypes : DEFAULT_SETTINGS.projectTypes,
+    intros: { ...DEFAULT_SETTINGS.intros, ...Object.fromEntries(Object.entries(r.intros ?? {}).filter(([, v]) => v)) },
   };
 });
 
