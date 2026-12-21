@@ -3,7 +3,7 @@ import vercel from '@astrojs/vercel';
 
 // Set PUBLIC_SITE_URL on your host (e.g. https://www.yourdomain.com) so canonical
 // URLs, the sitemap and social cards use your real domain.
-const site = process.env.PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://lumen-site.vercel.app');
+const site = process.env.PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://riverstreetpictures.com');
 
 export default defineConfig({
   site,
