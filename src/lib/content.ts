@@ -38,7 +38,7 @@ const RICH = `[]{ ..., _type == "image" => { ..., "ref": asset._ref,
     "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }`;
 export const APPS_QUERY = `*[_type == "app" && ${LIVE}] | order(publishedAt desc) {
   _id, title, "slug": slug.current, summary, version, platform, publishedAt, "updatedAt": _updatedAt, downloadUrl,
-  "file": file.asset->{ url, originalFilename, size }, "icon": icon${IMG}, "screenshot": screenshot${IMG},
+  "file": file.asset->{ url, originalFilename, size }, "videoUrl": video.asset->url, "videoPoster": videoPoster${IMG}, videoCaptions, "icon": icon${IMG}, "screenshot": screenshot${IMG},
   "body": body${RICH}, "guide": guide${RICH}, ${SEO} }`;
 
 export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(order asc, title asc) {
@@ -104,6 +104,7 @@ const toApp = (r: any): App => {
     : r.downloadUrl ? { url: r.downloadUrl } : undefined;
   return { id: r._id, title: r.title, slug: r.slug, summary: r.summary ?? '', publishedAt: r.publishedAt, updatedAt: r.updatedAt,
     version: r.version || undefined, platform: r.platform || undefined, icon: toPhoto(r.icon), screenshot: toPhoto(r.screenshot, `${r.title} screenshot`),
+    video: r.videoUrl ? { url: r.videoUrl, poster: toPhoto(r.videoPoster), captions: r.videoCaptions || undefined } : undefined,
     download, body: r.body ?? [], guide: r.guide ?? [], seo: toSeo(r.seo, r.title) };
 };
 

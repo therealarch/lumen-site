@@ -5,7 +5,7 @@ import Picture from '../../components/Picture.astro';
 import PortableBody from '../../components/PortableBody.astro';
 import { appUrl, getApps } from '../../lib/content';
 import { appFacts } from '../../lib/apps';
-import { ogUrl } from '../../lib/images';
+import { ogUrl, photoUrl } from '../../lib/images';
 import { abs, breadcrumbs } from '../../lib/seo';
 
 const a = (await getApps()).find((i) => i.slug === Astro.params.slug);
@@ -31,7 +31,12 @@ const ld = [
       </div>
       {appFacts(a) && <p class="app-facts">{appFacts(a)}</p>}
     </header>
-    {a.screenshot && <div class="app-shot"><Picture photo={a.screenshot} fit="natural" eager sizes="(min-width:1360px) 1200px, 88vw" width={1800} /></div>}
+    {a.video ? (
+      <video class="app-video" controls playsinline preload="metadata" poster={a.video.poster && photoUrl(a.video.poster, 1800)} aria-label={`${a.title} video`}>
+        <source src={a.video.url} type="video/mp4" />
+        {a.video.captions && <track kind="captions" srclang="en" label="English" src={`data:text/vtt;charset=utf-8,${encodeURIComponent(a.video.captions)}`} />}
+      </video>
+    ) : a.screenshot && <div class="app-shot"><Picture photo={a.screenshot} fit="natural" eager sizes="(min-width:1360px) 1200px, 88vw" width={1800} /></div>}
     <div class="app-sections">
       {a.body.length > 0 && <section class="svc"><h2>What it does</h2><PortableBody blocks={a.body} /></section>}
       {a.guide.length > 0 && <section class="svc" id="setup"><h2>Setup guide</h2><PortableBody blocks={a.guide} /></section>}
