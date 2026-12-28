@@ -51,6 +51,20 @@ if (bg && !matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListe
   bg.append(f);
 });
 
+/* App video: a cover with a large play button. Without scripts the plain player shows instead. */
+$$('[data-app-player]').forEach((box) => {
+  const video = $<HTMLVideoElement>('video', box)!, cover = $('.app-cover', box)!, length = $('[data-length]', box)!;
+  const showLength = () => {
+    const s = Math.round(video.duration);
+    if (s) length.textContent = s < 60 ? `${s} sec` : `${Math.round(s / 60)} min`;
+  };
+  if (video.readyState) showLength(); else video.addEventListener('loadedmetadata', showLength, { once: true });
+  const showCover = (on: boolean) => { cover.hidden = !on; video.controls = !on; video.tabIndex = on ? -1 : 0; };
+  showCover(true);
+  cover.addEventListener('click', () => { showCover(false); video.focus(); void video.play(); });
+  video.addEventListener('ended', () => { if (!document.fullscreenElement) showCover(true); });
+});
+
 /* Slide-in menu */
 const menu = $('#menu'), openBtn = $('#menu-open');
 if (menu && openBtn) {

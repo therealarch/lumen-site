@@ -127,6 +127,7 @@ export const app = defineType({
   fields: [
     defineField({ name: 'title', title: 'Name', type: 'string', group: 'main', validation: (r) => r.required().max(60) }),
     { ...slugField, group: 'main', description: 'Click Generate. This becomes the page address, e.g. /apps/site-grabber/. Avoid changing it after publishing.' },
+    defineField({ name: 'tagline', title: 'Tagline', type: 'string', group: 'main', description: 'Two or three words saying what it is, e.g. Website Downloader.', validation: (r) => r.max(40) }),
     defineField({ name: 'summary', title: 'Short summary', type: 'text', rows: 3, group: 'main', description: 'One or two sentences saying what the app does. Shown on the Apps page and in Google.', validation: (r) => r.required().max(200) }),
     defineField({ name: 'file', title: 'Download file', type: 'file', group: 'main', options: { accept: '.exe,.msi,.zip,.dmg,.pkg,.apk' }, description: 'Upload the installer. To release an update, replace this file and change the version below.' }),
     defineField({ name: 'downloadUrl', title: 'Or a download link', type: 'url', group: 'main', description: 'Only used when no file is uploaded above, e.g. a store page.', validation: (r) => r.uri({ scheme: ['http', 'https'] }) }),
@@ -138,8 +139,8 @@ export const app = defineType({
     defineField({ name: 'videoPoster', title: 'Video cover image', type: 'image', group: 'main', description: 'Shown before the video plays.', hidden: ({ parent }) => !parent?.video }),
     defineField({ name: 'videoCaptions', title: 'Video captions', type: 'text', rows: 4, group: 'main', description: 'Optional. Paste the contents of a .vtt captions file.', hidden: ({ parent }) => !parent?.video }),
     { ...dateField, group: 'main' },
-    defineField({ name: 'body', title: 'What it does', type: 'array', group: 'text', of: richText }),
-    defineField({ name: 'guide', title: 'Setup guide', type: 'array', group: 'text', description: 'Use Sub-heading for each part and the numbered list for steps. Leave empty if the app needs no guide.', of: richText }),
+    defineField({ name: 'body', title: 'How it works', type: 'array', group: 'text', description: 'Keep it short. Each Sub-heading becomes its own column, so three steps work well.', of: richText }),
+    defineField({ name: 'guide', title: 'Setup guide', type: 'array', group: 'text', description: 'Each Sub-heading becomes a row that opens when clicked. Use the numbered list for steps. Leave empty if the app needs no guide.', of: richText }),
     { ...seoField, group: 'seo', options: { collapsible: false } },
   ],
   orderings: [{ title: 'Newest first', name: 'dateDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],

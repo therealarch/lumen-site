@@ -19,7 +19,7 @@ export interface Blog extends Base {
 }
 /** A downloadable program. */
 export interface App {
-  id: string; title: string; slug: string; summary: string; publishedAt: string; updatedAt?: string;
+  id: string; title: string; slug: string; tagline?: string; summary: string; publishedAt: string; updatedAt?: string;
   version?: string; platform?: string; icon?: Photo; screenshot?: Photo;
   video?: { url: string; poster?: Photo; captions?: string };
   download?: { url: string; fileName?: string; size?: string };

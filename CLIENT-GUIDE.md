@@ -37,10 +37,11 @@ Log in to your dashboard (the address you were given, ending in `.sanity.studio`
 4. **Publish**.
 
 ## Add an app
-1. Apps → **+**. Name, **Generate**, and a short summary.
+1. Apps → **+**. Name, **Generate**, a tagline (two or three words) and a short summary.
 2. Upload the installer under **Download file**. Add the version, what it works on, an icon and a main screenshot.
-3. In the **Description & guide** tab, write what it does and the setup steps. Use the numbered list for steps and **+** for pictures.
-4. **Publish**. It appears on the Apps page, newest first.
+3. Optional: upload a **Video** (MP4) and a cover image. It shows at the top of the page.
+4. In the **Description & guide** tab, use **Sub-heading** to split the text. Under How it works, each one becomes a box. Under Setup guide, each one becomes a row that opens when clicked.
+5. **Publish**. It appears on the Apps page, newest first.
 
 To release an update, open the app, replace the **Download file**, change the version and **Publish**.
 

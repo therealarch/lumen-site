@@ -9,8 +9,8 @@ const [apps, s] = await Promise.all([getApps(), getSettings()]);
 ---
 <Layout title="Apps" description={`${s.intros.apps} ${apps.map((a) => a.title).join(', ')}`.trim()}
   jsonLd={[breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Apps', path: '/apps/' }])]}>
-  <div class="wrap page-top">
-    <h1 class="display">Apps</h1>
+  <div class="wrap app-top">
+    <h1 class="h2">Apps</h1>
     {s.intros.apps && <p class="lead page-intro">{s.intros.apps}</p>}
     <ul class="apps">
       {apps.map((a, i) => (
@@ -18,11 +18,12 @@ const [apps, s] = await Promise.all([getApps(), getSettings()]);
           <div class="app-text">
             {a.icon && <Picture photo={{ ...a.icon, alt: '' }} class="app-icon" sizes="72px" width={256} eager={i === 0} />}
             <h2><a href={appUrl(a)}>{a.title}</a></h2>
+            {a.tagline && <p class="app-tagline">{a.tagline}</p>}
             <p class="lead">{a.summary}</p>
             {appFacts(a) && <p class="app-facts">{appFacts(a)}</p>}
             <div class="app-actions">
               {a.download && <a class="btn solid" href={a.download.url} download={a.download.fileName}><Icon name="download" />Download<span class="sr-only"> {a.title}</span></a>}
-              <a class="btn" href={appUrl(a)}>What it does{a.guide.length > 0 && ' and setup'}<span class="sr-only">: {a.title}</span></a>
+              <a class="btn" href={appUrl(a)}>See how it works<span class="sr-only">: {a.title}</span></a>
             </div>
           </div>
           {a.screenshot && <a class="app-shot" href={appUrl(a)} tabindex="-1" aria-hidden="true"><Picture photo={a.screenshot} fit="natural" eager={i === 0} sizes="(min-width:900px) 50vw, 92vw" /></a>}
