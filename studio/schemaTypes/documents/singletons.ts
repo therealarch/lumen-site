@@ -57,6 +57,7 @@ export const siteSettings = defineType({
       defineField({ name: 'videos', title: 'Videos page', type: 'string', initialValue: 'Moving pictures, for big screens and small, vertical and wide.' }),
       defineField({ name: 'photos', title: 'Photos page', type: 'string', initialValue: 'Single frames that say it all.' }),
       defineField({ name: 'blog', title: 'Blog page', type: 'string', initialValue: 'Notes from the road: how the work gets made.' }),
+      defineField({ name: 'apps', title: 'Apps page', type: 'string', initialValue: 'Small tools from the studio, ready to download.' }),
     ] }),
     defineField({ name: 'description', title: 'Default description for Google', type: 'text', rows: 3, group: 'seo', description: 'Used on any page that has no description of its own.' }),
     defineField({ name: 'defaultSeoImage', title: 'Default sharing image', type: 'image', group: 'seo', description: 'Used when a page is shared and has no image of its own. Best at 1200×630.' }),

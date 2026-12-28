@@ -3,7 +3,7 @@
  * Shaped like the CMS output so the whole site can be reviewed before Sanity has content.
  */
 import manifest from './placeholder-manifest.json';
-import type { AboutPage, Album, Blog, Category, Photo, ServicesPage, Video } from '../lib/types';
+import type { AboutPage, Album, App, Blog, Category, Photo, ServicesPage, Video } from '../lib/types';
 
 const m = manifest as Record<string, { w: number; h: number }>;
 export const photo = (name: string, alt: string, isFeatured = false): Photo => ({
@@ -78,6 +78,11 @@ export const demoBlogs: Blog[] = [
       blk('c1', 'The best briefs are short. They say who it is for, what should change, and where it will run.'),
       li('c2', 'Audience and goal in one sentence'), li('c3', 'Where it will be seen'), li('c4', 'Must-have shots and hard deadlines'),
     ]),
+];
+
+export const demoApps: App[] = [
+  { id: 'app1', title: 'Sample App', slug: 'sample-app', summary: 'A short line about what the app does and who it is for.', publishedAt: '2026-01-10T09:00:00Z',
+    version: '1.0.0', platform: 'Windows 10 and 11', body: [], guide: [], seo: {} },
 ];
 
 export const demoAbout: AboutPage = {

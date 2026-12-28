@@ -326,3 +326,26 @@ figcaption { font-size: .85rem; color: var(--mut); margin-top: .7rem; }
 .reel-stage iframe { width: 100%; height: 100%; border: 0; border-radius: var(--radius); }
 .reel .lb-close { position: absolute; top: 1rem; right: 1rem; }
 .page-intro { margin-top: 1.25rem; }
+
+/* ── Apps ─────────────────────────────────────────────── */
+.apps { margin-top: clamp(3rem, 8vh, 5rem); }
+.app-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
+.app-row:last-child { border-bottom: 1px solid var(--line); }
+.app-row h2 { font-family: var(--font-pixel); font-size: clamp(1.9rem, 3.6vw, 3rem); letter-spacing: -.06em; margin-bottom: 1rem; }
+.app-row h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.app-icon { width: 4.5rem; aspect-ratio: 1; margin-bottom: 1.5rem; background: none !important; }
+.app-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.8rem; }
+.app-facts { color: var(--mut); font-size: .85rem; margin-top: 1rem; }
+.app-shot { display: block; padding: clamp(.75rem, 2.4vw, 2.25rem); border-radius: var(--radius); background: var(--bg-raised); }
+.app-shot .ph { border-radius: 10px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -22px rgb(20 20 20 / .35); }
+.app-head { margin-block: 2rem clamp(2.5rem, 6vw, 4rem); }
+.app-head .lead { margin-top: 1.25rem; }
+.app-sections { margin-top: clamp(3rem, 8vw, 6rem); }
+.app-sections .svc { scroll-margin-top: var(--header); }
+.app-sections .svc > h2 { align-self: start; }
+.app-sections .rich > :first-child { margin-top: 0; }
+.app-sections .rich .body-fig { margin-top: 1.8em; }
+.app-sections .rich .body-fig img { width: auto; max-height: 30rem; border: 1px solid var(--line); border-radius: 12px; }
+.app-sections .rich h3 { font-weight: 600; }
+@media (min-width: 901px) { .app-sections .svc > h2 { position: sticky; top: calc(var(--header) + 1.5rem); } }
+@media (max-width: 900px) { .app-row { grid-template-columns: 1fr; } .app-row .app-shot { order: -1; } }

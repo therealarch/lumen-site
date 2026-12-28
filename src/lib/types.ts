@@ -17,6 +17,13 @@ export interface Blog extends Base {
   type: 'blog'; excerpt: string; updatedAt?: string; author?: string; cover?: Photo;
   body: any[]; readingMinutes: number;
 }
+/** A downloadable program. */
+export interface App {
+  id: string; title: string; slug: string; summary: string; publishedAt: string; updatedAt?: string;
+  version?: string; platform?: string; icon?: Photo; screenshot?: Photo;
+  download?: { url: string; fileName?: string; size?: string };
+  body: any[]; guide: any[]; seo: Seo;
+}
 export type Item = Video | Album | Blog;
 
 /** Uniform shape used by every card on the site. */
@@ -33,7 +40,7 @@ export interface SiteSettings {
   contact: { address: string[]; email: string; phone: string; hours: string };
   socials: { label: string; url: string }[];
   footerNote?: string; projectTypes: string[]; defaultSeoImage?: Photo;
-  intros: { videos: string; photos: string; blog: string };
+  intros: { videos: string; photos: string; blog: string; apps: string };
 }
 
 export type Section =

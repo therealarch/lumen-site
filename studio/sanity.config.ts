@@ -1,6 +1,6 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
-import { HomeIcon, CogIcon, PlayIcon, ImagesIcon, DocumentTextIcon, TagIcon, UsersIcon, CaseIcon, EnvelopeIcon, DocumentsIcon } from '@sanity/icons';
+import { HomeIcon, CogIcon, PlayIcon, ImagesIcon, DocumentTextIcon, TagIcon, UsersIcon, CaseIcon, EnvelopeIcon, DocumentsIcon, DownloadIcon } from '@sanity/icons';
 import { schemaTypes, SINGLETONS } from './schemaTypes';
 import { loadContentTool } from './tools/loadContent';
 
@@ -25,6 +25,7 @@ export default defineConfig({
           list('video', 'Videos', PlayIcon),
           list('photoAlbum', 'Photos', ImagesIcon),
           list('blog', 'Blog posts', DocumentTextIcon),
+          list('app', 'Apps', DownloadIcon),
           list('category', 'Categories', TagIcon),
           S.divider(),
           S.listItem().title('Other pages').icon(DocumentsIcon).child(S.list().title('Other pages').items([

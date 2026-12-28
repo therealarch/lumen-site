@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export const PAGE_OPTIONS = [
   { title: 'Home', value: 'home' }, { title: 'Videos', value: 'videos' }, { title: 'Photos', value: 'photos' },
-  { title: 'Blogs', value: 'blog' }, { title: 'About', value: 'about' }, { title: 'Services', value: 'services' },
+  { title: 'Blogs', value: 'blog' }, { title: 'Apps', value: 'apps' }, { title: 'About', value: 'about' }, { title: 'Services', value: 'services' },
   { title: 'Contact', value: 'contact' }, { title: 'Another link…', value: 'custom' },
 ];
 

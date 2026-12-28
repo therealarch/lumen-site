@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Picture from '../../components/Picture.astro';
+import PortableBody from '../../components/PortableBody.astro';
+import { appUrl, getApps } from '../../lib/content';
+import { appFacts } from '../../lib/apps';
+import { ogUrl } from '../../lib/images';
+import { abs, breadcrumbs } from '../../lib/seo';
+
+const a = (await getApps()).find((i) => i.slug === Astro.params.slug);
+if (!a) return new Response(null, { status: 404 });
+const desc = a.seo.description ?? a.summary;
+const ld = [
+  breadcrumbs(Astro.site, [{ name: 'Home', path: '/' }, { name: 'Apps', path: '/apps/' }, { name: a.title, path: appUrl(a) }]),
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.title, description: desc, url: abs(Astro.site, appUrl(a)),
+    operatingSystem: a.platform, softwareVersion: a.version, downloadUrl: a.download?.url,
+    ...(a.screenshot ? { screenshot: abs(Astro.site, ogUrl(a.screenshot)) } : {}) },
+];
+---
+<Layout title={a.title} exactTitle={a.seo.title} description={desc} image={a.seo.image ?? a.screenshot} noindex={a.seo.noIndex} jsonLd={ld}>
+  <article class="wrap page-top">
+    <a class="back" href="/apps/"><Icon name="arrow-left" />All apps</a>
+    <header class="app-head">
+      {a.icon && <Picture photo={{ ...a.icon, alt: '' }} class="app-icon" sizes="72px" width={256} eager />}
+      <h1 class="display">{a.title}</h1>
+      <p class="lead">{a.summary}</p>
+      <div class="app-actions">
+        {a.download && <a class="btn solid" href={a.download.url} download={a.download.fileName}><Icon name="download" />Download</a>}
+        {a.guide.length > 0 && <a class="btn" href="#setup">Setup guide</a>}
+      </div>
+      {appFacts(a) && <p class="app-facts">{appFacts(a)}</p>}
+    </header>
+    {a.screenshot && <div class="app-shot"><Picture photo={a.screenshot} fit="natural" eager sizes="(min-width:1360px) 1200px, 88vw" width={1800} /></div>}
+    <div class="app-sections">
+      {a.body.length > 0 && <section class="svc"><h2>What it does</h2><PortableBody blocks={a.body} /></section>}
+      {a.guide.length > 0 && <section class="svc" id="setup"><h2>Setup guide</h2><PortableBody blocks={a.guide} /></section>}
+    </div>
+  </article>
+</Layout>

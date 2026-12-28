@@ -17,6 +17,7 @@ npm run dev        # http://localhost:4321
 | **Videos** | YouTube or Gumlet link, thumbnail, client, categories, date, description, SEO |
 | **Photos** | Upload many photos, pick the featured photo, categories, date, description, SEO |
 | **Blog posts** | Rich text article with headings, lists, quotes, links, photos and YouTube/Gumlet videos, cover, author, summary, categories, SEO |
+| **Apps** | Installer file or link, version, icon, screenshot, description, setup guide, SEO |
 | **Categories** | Names used for the filter buttons |
 | **Other pages** | About, Services, Contact: all text, photo, SEO |
 | **Site settings** | Business name, logo, menu items, contact details, social links, footer note, default SEO |

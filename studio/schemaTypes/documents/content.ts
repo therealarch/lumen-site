@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { PlayIcon, ImagesIcon, DocumentTextIcon, TagIcon } from '@sanity/icons';
+import { PlayIcon, ImagesIcon, DocumentTextIcon, TagIcon, DownloadIcon } from '@sanity/icons';
 
 const SUPPORTED_VIDEO = /(youtu\.be\/|youtube(-nocookie)?\.com\/|gumlet\.|\.mp4(\?|$)|\.webm(\?|$)|\.m3u8(\?|$))/i;
 export const videoLinkRule = (r: any) =>
@@ -68,6 +68,25 @@ export const photoAlbum = defineType({
     } },
 });
 
+/** Text with headings, lists, links, photos and videos. */
+const richText = [
+  defineArrayMember({
+    type: 'block',
+    styles: [{ title: 'Normal text', value: 'normal' }, { title: 'Heading', value: 'h2' }, { title: 'Sub-heading', value: 'h3' }, { title: 'Quote', value: 'blockquote' }],
+    lists: [{ title: 'Bullets', value: 'bullet' }, { title: 'Numbered', value: 'number' }],
+    marks: { decorators: [{ title: 'Bold', value: 'strong' }, { title: 'Italic', value: 'em' }],
+      annotations: [{ name: 'link', type: 'object', title: 'Link', fields: [{ name: 'href', type: 'url', title: 'Web address', validation: (r: any) => r.uri({ scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true }) }] }] },
+  }),
+  defineArrayMember({ type: 'image', title: 'Photo', options: { hotspot: true }, fields: [
+    defineField({ name: 'alt', title: 'Alt text', type: 'string', description: 'Describe the photo for screen readers and Google.' }),
+    defineField({ name: 'caption', title: 'Caption', type: 'string' }),
+  ] }),
+  defineArrayMember({ type: 'object', name: 'videoEmbed', title: 'Video (YouTube or Gumlet)', icon: PlayIcon, fields: [
+    defineField({ name: 'url', title: 'Video link', type: 'url', validation: (r) => videoLinkRule(r).required() }),
+    defineField({ name: 'caption', title: 'Caption', type: 'string' }),
+  ], preview: { select: { title: 'caption', subtitle: 'url' }, prepare: ({ title, subtitle }) => ({ title: title || 'Video', subtitle }) } }),
+];
+
 export const blog = defineType({
   name: 'blog', title: 'Blog post', type: 'document', icon: DocumentTextIcon,
   groups: [{ name: 'write', title: 'Write', default: true }, { name: 'seo', title: 'SEO & sharing' }],
@@ -81,23 +100,7 @@ export const blog = defineType({
     defineField({
       name: 'body', title: 'Article', type: 'array', group: 'write',
       description: 'Write like in a document. Use the + button to add a photo or a video (YouTube or Gumlet link).',
-      of: [
-        defineArrayMember({
-          type: 'block',
-          styles: [{ title: 'Normal text', value: 'normal' }, { title: 'Heading', value: 'h2' }, { title: 'Sub-heading', value: 'h3' }, { title: 'Quote', value: 'blockquote' }],
-          lists: [{ title: 'Bullets', value: 'bullet' }, { title: 'Numbered', value: 'number' }],
-          marks: { decorators: [{ title: 'Bold', value: 'strong' }, { title: 'Italic', value: 'em' }],
-            annotations: [{ name: 'link', type: 'object', title: 'Link', fields: [{ name: 'href', type: 'url', title: 'Web address', validation: (r: any) => r.uri({ scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true }) }] }] },
-        }),
-        defineArrayMember({ type: 'image', title: 'Photo', options: { hotspot: true }, fields: [
-          defineField({ name: 'alt', title: 'Alt text', type: 'string', description: 'Describe the photo for screen readers and Google.' }),
-          defineField({ name: 'caption', title: 'Caption', type: 'string' }),
-        ] }),
-        defineArrayMember({ type: 'object', name: 'videoEmbed', title: 'Video (YouTube or Gumlet)', icon: PlayIcon, fields: [
-          defineField({ name: 'url', title: 'Video link', type: 'url', validation: (r) => videoLinkRule(r).required() }),
-          defineField({ name: 'caption', title: 'Caption', type: 'string' }),
-        ], preview: { select: { title: 'caption', subtitle: 'url' }, prepare: ({ title, subtitle }) => ({ title: title || 'Video', subtitle }) } }),
-      ],
+      of: richText,
     }),
     { ...categoriesField, group: 'write' },
     { ...seoField, group: 'seo', options: { collapsible: false } },
@@ -116,4 +119,26 @@ export const category = defineType({
   ],
   orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
   preview: { select: { title: 'title', subtitle: 'description' } },
+});
+
+export const app = defineType({
+  name: 'app', title: 'App', type: 'document', icon: DownloadIcon,
+  groups: [{ name: 'main', title: 'App', default: true }, { name: 'text', title: 'Description & guide' }, { name: 'seo', title: 'SEO & sharing' }],
+  fields: [
+    defineField({ name: 'title', title: 'Name', type: 'string', group: 'main', validation: (r) => r.required().max(60) }),
+    { ...slugField, group: 'main', description: 'Click Generate. This becomes the page address, e.g. /apps/site-grabber/. Avoid changing it after publishing.' },
+    defineField({ name: 'summary', title: 'Short summary', type: 'text', rows: 3, group: 'main', description: 'One or two sentences saying what the app does. Shown on the Apps page and in Google.', validation: (r) => r.required().max(200) }),
+    defineField({ name: 'file', title: 'Download file', type: 'file', group: 'main', options: { accept: '.exe,.msi,.zip,.dmg,.pkg,.apk' }, description: 'Upload the installer. To release an update, replace this file and change the version below.' }),
+    defineField({ name: 'downloadUrl', title: 'Or a download link', type: 'url', group: 'main', description: 'Only used when no file is uploaded above, e.g. a store page.', validation: (r) => r.uri({ scheme: ['http', 'https'] }) }),
+    defineField({ name: 'version', title: 'Version', type: 'string', group: 'main', description: 'e.g. 1.2.0' }),
+    defineField({ name: 'platform', title: 'Works on', type: 'string', group: 'main', description: 'e.g. Windows 10 and 11 (64-bit)' }),
+    defineField({ name: 'icon', title: 'App icon', type: 'image', group: 'main', description: 'A square image, at least 256 x 256.' }),
+    defineField({ name: 'screenshot', title: 'Main screenshot', type: 'image', group: 'main', fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string', description: 'Describe the picture for screen readers and Google.' })] }),
+    { ...dateField, group: 'main' },
+    defineField({ name: 'body', title: 'What it does', type: 'array', group: 'text', of: richText }),
+    defineField({ name: 'guide', title: 'Setup guide', type: 'array', group: 'text', description: 'Use Sub-heading for each part and the numbered list for steps. Leave empty if the app needs no guide.', of: richText }),
+    { ...seoField, group: 'seo', options: { collapsible: false } },
+  ],
+  orderings: [{ title: 'Newest first', name: 'dateDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
+  preview: { select: { title: 'title', version: 'version', media: 'icon' }, prepare: ({ title, version, media }) => ({ title, media, subtitle: version ? `Version ${version}` : '' }) },
 });

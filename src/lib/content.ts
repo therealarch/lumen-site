@@ -2,11 +2,11 @@ import { client, isDemo } from './sanity';
 import { parseVideo, withAutoplay } from './video';
 import { toLink } from './links';
 import {
-  demoAbout, demoAlbums, demoBlogs, demoHomeRaw, demoServices, demoVideos, demoCategories,
+  demoAbout, demoAlbums, demoApps, demoBlogs, demoHomeRaw, demoServices, demoVideos, demoCategories,
 } from '../data/demo';
 import { DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_HERO, DEFAULT_SERVICES, DEFAULT_SETTINGS } from '../data/defaults';
 import type {
-  AboutPage, Album, Blog, Card, Category, CategoryRef, ContactPage, HomePage, Item, Photo, Section,
+  AboutPage, Album, App, Blog, Card, Category, CategoryRef, ContactPage, HomePage, Item, Photo, Section,
   Seo, ServicesPage, SiteSettings, Video,
 } from './types';
 
@@ -33,6 +33,13 @@ export const BLOGS_QUERY = `*[_type == "blog" && ${LIVE}] | order(publishedAt de
   "cover": cover${IMG}, ${CATS}, ${SEO},
   "body": body[]{ ..., _type == "image" => { ..., "ref": asset._ref,
     "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } } }`;
+
+const RICH = `[]{ ..., _type == "image" => { ..., "ref": asset._ref,
+    "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }`;
+export const APPS_QUERY = `*[_type == "app" && ${LIVE}] | order(publishedAt desc) {
+  _id, title, "slug": slug.current, summary, version, platform, publishedAt, "updatedAt": _updatedAt, downloadUrl,
+  "file": file.asset->{ url, originalFilename, size }, "icon": icon${IMG}, "screenshot": screenshot${IMG},
+  "body": body${RICH}, "guide": guide${RICH}, ${SEO} }`;
 
 export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(order asc, title asc) {
   title, "slug": slug.current, description, "cover": cover${IMG} }`;
@@ -88,6 +95,18 @@ const toBlog = (r: any): Blog => ({
   readingMinutes: minutes(r.body ?? []), categories: r.categories ?? [], seo: toSeo(r.seo, r.title),
 });
 
+const fileSize = (bytes?: number) => (!bytes ? undefined : bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${Math.round(bytes / 1048576)} MB`);
+const toApp = (r: any): App => {
+  const name = r.file?.originalFilename as string | undefined;
+  const download = r.file?.url
+    // ?dl= makes the browser save the file under its own name.
+    ? { url: `${r.file.url}?dl=${encodeURIComponent(name ?? '')}`, fileName: name, size: fileSize(r.file.size) }
+    : r.downloadUrl ? { url: r.downloadUrl } : undefined;
+  return { id: r._id, title: r.title, slug: r.slug, summary: r.summary ?? '', publishedAt: r.publishedAt, updatedAt: r.updatedAt,
+    version: r.version || undefined, platform: r.platform || undefined, icon: toPhoto(r.icon), screenshot: toPhoto(r.screenshot, `${r.title} screenshot`),
+    download, body: r.body ?? [], guide: r.guide ?? [], seo: toSeo(r.seo, r.title) };
+};
+
 /* ── Cards ────────────────────────────────────────────── */
 export const PATHS = { video: '/videos/', album: '/photos/', blog: '/blog/' } as const;
 export const urlFor = (i: Item) => `${PATHS[i.type]}${i.slug}/`;
@@ -120,6 +139,8 @@ const fetchQ = <T = any>(q: string) => client!.fetch<T>(q);
 export const getVideos = memo<Video[]>(async () => (isDemo ? demoVideos : (await fetchQ<any[]>(VIDEOS_QUERY)).map(toVideo)));
 export const getAlbums = memo<Album[]>(async () => (isDemo ? demoAlbums : (await fetchQ<any[]>(ALBUMS_QUERY)).map(toAlbum)));
 export const getBlogs = memo<Blog[]>(async () => (isDemo ? demoBlogs : (await fetchQ<any[]>(BLOGS_QUERY)).map(toBlog)));
+export const getApps = memo<App[]>(async () => (isDemo ? demoApps : (await fetchQ<any[]>(APPS_QUERY)).map(toApp)));
+export const appUrl = (a: App) => `/apps/${a.slug}/`;
 export const getCategories = memo<Category[]>(async () => isDemo ? demoCategories
   : (await fetchQ<any[]>(CATEGORIES_QUERY)).map((r) => ({ title: r.title, slug: r.slug, description: r.description || undefined, cover: toPhoto(r.cover, r.title) })));
 

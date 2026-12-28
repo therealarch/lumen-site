@@ -2,7 +2,7 @@ import type { Link } from './types';
 
 /** Pages an editor can pick from a dropdown. */
 export const PAGE_TARGETS: Record<string, string> = {
-  home: '/', videos: '/videos/', photos: '/photos/', blog: '/blog/',
+  home: '/', videos: '/videos/', photos: '/photos/', blog: '/blog/', apps: '/apps/',
   about: '/about/', services: '/services/', contact: '/contact/',
 };
 

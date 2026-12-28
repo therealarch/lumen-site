@@ -12,6 +12,7 @@ Log in to your dashboard (the address you were given, ending in `.sanity.studio`
 | **Videos** | Add or edit videos |
 | **Photos** | Add or edit photo projects |
 | **Blog posts** | Write articles |
+| **Apps** | Add programs people can download |
 | **Categories** | Create the names used for filtering (Commercial, Fashion…) |
 | **Other pages** | Edit About, Services, Contact |
 | **Site settings** | Menu links, logo, contact details, social links |
@@ -34,6 +35,14 @@ Log in to your dashboard (the address you were given, ending in `.sanity.studio`
 2. In **Article** just type. Use the **+** in the text for photos and videos (paste a YouTube or Gumlet link).
 3. Open the **SEO & sharing** tab to set what Google shows. Leave blank to use the summary.
 4. **Publish**.
+
+## Add an app
+1. Apps → **+**. Name, **Generate**, and a short summary.
+2. Upload the installer under **Download file**. Add the version, what it works on, an icon and a main screenshot.
+3. In the **Description & guide** tab, write what it does and the setup steps. Use the numbered list for steps and **+** for pictures.
+4. **Publish**. It appears on the Apps page, newest first.
+
+To release an update, open the app, replace the **Download file**, change the version and **Publish**.
 
 ## Change the homepage
 Open **Homepage**. The **Top banner** tab holds the headline (put *asterisks* around words to show them in the pixel lettering), button and background. For a looping background video, choose **Looping video** and upload an MP4 (10 to 20 seconds, under 15 MB), then **Publish**. The **Page sections** tab lists every block on the page: drag to reorder, **+ Add item** for new ones, and the three dots to delete.
